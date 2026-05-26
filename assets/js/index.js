@@ -1,242 +1,204 @@
-// Clase 06
-
-// Funciones de Orden Superior
-
-// function operarNumeros(a, b, operacion) {
-//     return operacion(a, b);
-// }
-
-// const operarNumeros = (a, b, operacion) => operacion(a, b);
-
-// // Definamos operaciones
-// const suma = (x, y) => x + y;
-// const resta = (x, y) => x - y;
-// const multiplicacion = (x, y) => x * y;
-// const division = (x, y) => {
-//     if(y === 0){
-//         return "Error, no se puede dividir por Cero!"
-//     }
-//     return x / y;
-// };
-
-// console.log(operarNumeros(5, 10, suma));
-// console.log(operarNumeros(125, 150, resta));
-// console.log(operarNumeros(53, 104, multiplicacion));
-// console.log(operarNumeros(54, 110, division));
-// console.log(operarNumeros(54, 0, division));
-
-
-// Arrays
-
-// const myArray = [1, 2, 3]; 
-// console.log(typeof myArray)
-
-// // myArray = 4; 
-
-// myArray.push(4);
-// console.log(myArray);
-// console.log(myArray[0]);
-// console.log(myArray[1]);
-
-// console.log(myArray.length); // Gallina Tiene Huevo
-
-
-// const arrayString = ["Hola", "Mundo"];
-
-// arrayString.push("Coder");
-// arrayString.push("JavaScript");
-
-// console.log(arrayString);
-// console.log(arrayString.sort());
-
-
-// const myArray = [1, 2, 3, -52, 99, 234, -234, 2643, 0, 100, 1, 100, 65, -98, -900, 5, 2];
-// console.log(myArray);
-
-// myArray.forEach((num) => {
-//     console.log("Imprimiendo el número: " + num);
-// })
-
-// myArray.forEach((num, index) => {
-//     console.log(`Imprimiendo el número: ${num} con su indice ${index}`);
-// })
-
-// Obtenemos un nuevo Array que cumple con una condicion dada.
-// myArray.forEach((num, index, array) => {
-//     array[index] = num * 3;
-// })
-
-// console.log(myArray);
-
-
-// const arrayString = ["Hola", "Mundo", "Coder"];
-
-// console.log(arrayString);
-
-
-// const inventario = {} // Creamos un Objeto vacio
-
-// // console.log(inventario['id'] = 5656)
-
-// arrayString.forEach((palabra, indice) => {
-//     inventario[indice] = palabra
-// })
-
-// console.log(inventario)
-
-// Filter
-
-// const cursos = [
-//     { nombre: "JavaScript", precio: 180000 },
-//     { nombre: "React", precio: 160000 },
-//     { nombre: "Angular", precio: 190000 },
-//     { nombre: "SQL", precio: 110000 },
-//     { nombre: "Backend", precio: 360000 }
-// ];
-
-// console.log(cursos);
-
-// // Como usar filter:
-
-// const cursosEconomicos = cursos.filter((curso) => curso.precio <= 180000);
-// console.log(cursosEconomicos);
-
-// const cursosCaros = cursos.filter((curso) => curso.precio > 180000);
-// console.log(cursosCaros);
-
-
-// const myArray = [1, 2, 3, -52, 99, 234, -234, 2643, 0, 100, 1, 100, 65, -98, -900, 5, 2];
-// console.log(myArray);
-
-// const myArrayFiltrado = myArray.filter((num) => num > 100);
-// console.log(myArrayFiltrado);
-
-
-// Map
-
-// const frutas = ["Banana", "Pera", "Manzana", "Limon"];
-// console.log(frutas);
-// const frutasConMayusculas = frutas.map((fruta) => fruta.toUpperCase());
-// console.log(frutasConMayusculas);
-
-// const myArray = [1, 2, 53, -900, 5, 2];
-
-// const myArrayDobles = myArray.map((num) => num * 2);
-
-// console.log(myArrayDobles);
-
-
-// const cursos = [
-//     { nombre: "JavaScript", precio: 180000 },
-//     { nombre: "React", precio: 160000 },
-//     { nombre: "Angular", precio: 190000 },
-//     { nombre: "SQL", precio: 110000 },
-//     { nombre: "Backend", precio: 360000 }
-// ];
-
-// console.log(cursos);
-
-// const arrayNombreDeCursos = cursos.map((curso) => curso.nombre);
-
-// console.log(arrayNombreDeCursos);
-
-// const arrayPreciosDeCursos = cursos.map((curso) => curso.precio);
-// console.log(arrayPreciosDeCursos);
-
-// const booleanos = [true, false, false, true, true, true, false, true];
-// console.log(booleanos);
-
-// const booleanosToText = booleanos.map((valor) => {
-//     if(valor){
-//         return "✅ Verdadero"
-//     } else {
-//         return "❌ Falso"
-//     }
-// })
-
-// const booleanosToText = booleanos.map((valor) => {
-//     if (valor) {
-//         return "✅ Verdadero"
-//     }
-//     return "❌ Falso";
-// });
-
-// console.log(booleanosToText);
-
-
-// const productos = [
-//     {id: 1, nombre: "Azucar", precio: 1800, disponible: true},
-//     {id: 2, nombre: "Yerba", precio: 2560, disponible: false},
-//     {id: 3, nombre: "Coca Cola", precio: 3600, disponible: true},
-//     {id: 4, nombre: "Pepsi", precio: 3200, disponible: false},
-//     {id: 5, nombre: "Chocolate", precio: 18000, disponible: true},
-// ];
-
-// const stock = productos.map((producto) => {
-//     let disponibilidad = "";
-//     if(producto.disponible){
-//         disponibilidad = "Tiene Stock"
-//     } else {
-//         disponibilidad = "No tiene Stock"
-//     }
-
-//     return `El Producto ${producto.nombre} ${disponibilidad} - Precio: $${producto.precio}.-`
-// });
-
-// console.log(stock);
-
-// Reduce
-// const myArray = [1, 2, 3, -52, 990, 234, 5, -98, -900, 5, 2];
-
-// const sumaDeTodosLosNumerosDeMyArray = myArray.reduce((acumulador, numero) => acumulador + numero, 0);
-
-// console.log(sumaDeTodosLosNumerosDeMyArray);
-
-
-// const cursos = [
-//     { nombre: "JavaScript", precio: 180000 },
-//     { nombre: "React", precio: 160000 },
-//     { nombre: "Angular", precio: 190000 },
-//     { nombre: "SQL", precio: 110000 },
-//     { nombre: "Backend", precio: 360000 }
-// ];
-
-// const cursoObjeto = cursos.reduce((acc, curso) => {
-//     acc[curso.nombre] = curso.precio
-//     return acc
-// }, {});
-
-// console.log(cursoObjeto);
-
-
-// const frutas = ["Banana", "Banana", "Banana", "Pera", "Manzana", "Limon", "Kiwi", "Mandarina", "Pera", "Manzana", "Limon", "Pera"];
-
-// const frutasObjeto = frutas.reduce((acc, fruta) => {
-//     acc[fruta] = (acc[fruta] || 0) + 1
-//     return acc
-// }, {})
-
-// console.log(frutasObjeto);
-
-// Find
-const productos = [
-    {id: 1, nombre: "Azucar", precio: 1800, disponible: true},
-    {id: 2, nombre: "Yerba", precio: 2560, disponible: false},
-    {id: 3, nombre: "Coca Cola", precio: 3600, disponible: true},
-    {id: 4, nombre: "Pepsi", precio: 3200, disponible: false},
-    {id: 5, nombre: "Chocolate", precio: 18000, disponible: true},
+// Clase 07
+// console.log(document);
+
+let titulo = document.title;
+let tituloTitle = document.getElementsByTagName('title')[0];
+
+let tituloH1 = document.getElementsByTagName('H1')[0];
+const titulos = ["Titulo 1", "Titulo 2", "Titulo 3"];
+// console.log(titulo);
+// console.log(tituloTitle.innerText);
+
+tituloTitle.innerText = tituloH1.innerText;
+// tituloTitle.innerText = titulos[2];
+
+
+// console.log(typeof titulos[1])
+
+// console.log(typeof tituloH1);
+
+// console.log(titulos[1])
+
+// tituloH1.innerText = titulos[1];
+// console.log(tituloH1);
+
+// tituloH1.innerText = titulos[1];
+
+const cuerpo = document.body;
+// console.log(cuerpo);
+
+
+const contenedores = document.getElementsByClassName('contenedor');
+console.log(contenedores[0].innerText);
+console.log(contenedores[0].innerHTML);
+
+// contenedores[0].innerHTML = "<h2>Contenedor <strong>Modificado</strong> 2</h2>";
+
+const personasArray = ["Franco", "Sol", "Maria", "Gustavo", "Diego", "Blas", "Nuevo", "Hola"];
+
+function cargarPersonasAlDOM() {
+    let titulo = document.getElementById('tituloPersonas');
+    titulo.innerText = "Personas Cargadas";
+    let personasElement = document.getElementById('personas');
+    for (const persona of personasArray) {
+        let li = document.createElement('li'); // Creamos un li por cada persona
+        li.innerHTML = persona; // Asignamos dinamicamente cada persona del Array
+        personasElement.appendChild(li); // Agregamos un li al UL por cada elemento del Array
+    }
+}
+
+cargarPersonasAlDOM();
+
+/// -------------------------------------------------
+
+const cargarObjetosDelArrayAlDOM = () => {
+    const arrayDeObjetos = [
+        {
+            id: 1,
+            nombre: "Azucar",
+            precio: 1580,
+            stock: 1500
+        },
+        {
+            id: 2,
+            nombre: "Yerba",
+            precio: 1980,
+            stock: 360
+        }, {
+            id: 3,
+            nombre: "Chocolate",
+            precio: 15080,
+            stock: 160
+        }, {
+            id: 4,
+            nombre: "Coca Cola",
+            precio: 3200,
+            stock: 290
+        }, {
+            id: 5,
+            nombre: "Pepsi",
+            precio: 3105,
+            stock: 180
+        }
+    ];
+
+    let main = document.querySelector('#main');
+    let sectionOfMain = document.createElement('section');
+
+    let lista = document.createElement('ul');
+    lista.id = "productos-id";
+
+    arrayDeObjetos.forEach(objeto => {
+        let item = document.createElement('li');
+        item.textContent = `ID: ${objeto.id}, Nombre: ${objeto.nombre}, Precio: $${objeto.precio}.-, Stock: ${objeto.stock} Unid.`;
+        lista.appendChild(item);
+    });
+
+    sectionOfMain.appendChild(lista);
+    main.appendChild(sectionOfMain);
+}
+
+cargarObjetosDelArrayAlDOM();
+
+// Eventos
+
+let botonClick = document.querySelectorAll('.button_grey')[0];
+console.log(botonClick);
+console.log(botonClick.innerText);
+
+botonClick.addEventListener('click', () => {
+    // console.log("Hizo Click");
+    cuerpo.style.backgroundColor = 'blue';
+    cuerpo.style.color = "white";
+});
+
+contenedores[0].addEventListener('mouseover', () => {
+    let h4Cont = contenedores[0].querySelector('h4');
+    h4Cont.style.color = "green";
+})
+
+contenedores[1].addEventListener('mouseover', () => {
+    let h4Cont = contenedores[1].querySelector('h4');
+    h4Cont.style.color = "blue";
+})
+
+contenedores[2].addEventListener('mouseover', () => {
+    let h4Cont = contenedores[2].querySelector('h4');
+    h4Cont.style.color = "red";
+})
+
+contenedores[3].addEventListener('mouseover', () => {
+    let h4Cont = contenedores[3].querySelector('h4');
+    h4Cont.style.color = "yellow";
+})
+
+
+const arrayDeObjetos = [
+    {
+        id: 5,
+        nombre: "Azucar Negra",
+        precio: 1580,
+        stock: 1500
+    },
+    {
+        id: 6,
+        nombre: "Yerba Saborizada",
+        precio: 1980,
+        stock: 360
+    }, {
+        id: 7,
+        nombre: "Chocolate Blanco",
+        precio: 15080,
+        stock: 160
+    }, {
+        id: 8,
+        nombre: "Coca Cola Zero",
+        precio: 3200,
+        stock: 290
+    }, {
+        id: 9,
+        nombre: "Pepsi Cero",
+        precio: 3105,
+        stock: 180
+    }, {
+        id: 10,
+        nombre: "Pepsi Black",
+        precio: 3105,
+        stock: 180
+    }
 ];
 
-const productoBuscado = productos.find((prod) => prod.id === 3);
-console.log(productoBuscado);
 
-const productoBuscadoPorNombre = productos.find((prod) => prod.nombre.toLowerCase() === "pepsi");
-console.log(productoBuscadoPorNombre);
-
-const productoBuscadoPorDisponibilidad = productos.find((prod) => prod.disponible === true);
-console.log(productoBuscadoPorDisponibilidad);
+let botonAgregarObjeto = document.querySelectorAll('.button_grey')[1];
 
 
-// Some
-const hayDisponibilidad = productos.some((prod) => prod.nombre.toLowerCase() === "pepsi");
-console.log(hayDisponibilidad);
+let indiceObjeto = 0;
+
+botonAgregarObjeto.addEventListener('click', () => {
+    let listaProductos = document.querySelector('#productos-id');
+
+    if(indiceObjeto < arrayDeObjetos.length) {
+        let item = document.createElement('li');
+        const objeto = arrayDeObjetos[indiceObjeto];
+
+        item.textContent = `ID: ${objeto.id}, Nombre: ${objeto.nombre}, Precio: $${objeto.precio}.-, Stock: ${objeto.stock} Unid.`;
+        
+        listaProductos.appendChild(item);
+
+        indiceObjeto++;
+
+    } else {
+        alert("Todos los productos ya fueron agregados.!");
+    }
+
+});
+
+
+const footer = document.querySelector('#footer');
+
+let parrafoFooter = "Hola desde Coder | 2026";
+let parrafoP = document.createElement('p');
+
+parrafoP.innerText = parrafoFooter;
+
+footer.appendChild(parrafoP);
