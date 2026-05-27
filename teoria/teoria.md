@@ -1,739 +1,807 @@
-# Algo de teoría para complementar
+# Teoría clase 07: DOM, creación de elementos y eventos
 
-## Funciones de orden superior
+## Qué es el DOM
 
-Una función de orden superior es una función que cumple al menos una de estas condiciones:
+DOM significa `Document Object Model`, en español, modelo de objetos del documento.
 
-- Recibe otra función como argumento.
-- Devuelve otra función como resultado.
+Cuando el navegador carga un archivo HTML, no lo deja como un simple texto. El navegador interpreta ese HTML
+y construye una estructura de objetos. Esa estructura representa todas las etiquetas de la página: `html`,
+`head`, `body`, `main`, `h1`, `div`, `button`, `footer` y cualquier otra etiqueta que exista.
 
-Este concepto aparece todo el tiempo cuando trabajamos con arrays, porque métodos como `forEach`, `filter`,
-`map`, `reduce`, `find`, `some` y `sort` reciben funciones como parámetro.
+JavaScript puede usar esa estructura para leer y modificar la página mientras el usuario la está usando.
 
-## Funciones callback
+Con JavaScript podemos:
 
-Una callback es una función que se pasa como argumento a otra función para que esa otra función la ejecute
-cuando corresponda.
+- Leer el texto de un título.
+- Cambiar el contenido de un elemento.
+- Crear etiquetas nuevas.
+- Agregar elementos dentro de otros.
+- Cambiar estilos.
+- Escuchar clicks del usuario.
+- Reaccionar cuando el mouse pasa por encima de un elemento.
+- Cargar datos de un array dentro del HTML.
+
+La idea más importante es esta: el DOM es el puente entre JavaScript y el HTML.
+
+## El objeto `document`
+
+`document` es un objeto global que representa la página actual.
 
 ```js
-const saludar = (nombre) => {
-    console.log(`Hola ${nombre}`);
-};
-
-const ejecutar = (callback) => {
-    callback("Coder");
-};
-
-ejecutar(saludar);
+console.log(document);
 ```
 
-En este ejemplo, `saludar` es la callback y `ejecutar` es una función de orden superior.
+Ese código muestra en consola el documento HTML completo interpretado por el navegador.
 
-## Funciones como argumentos
-
-Podemos crear una función general y pasarle distintas operaciones.
+A partir de `document`, podemos buscar elementos, crear elementos y acceder a partes principales de la
+página.
 
 ```js
-const operarNumeros = (a, b, operacion) => operacion(a, b);
+console.log(document.title);
+console.log(document.body);
+```
 
-const suma = (x, y) => x + y;
-const resta = (x, y) => x - y;
-const multiplicacion = (x, y) => x * y;
-const division = (x, y) => {
-    if (y === 0) {
-        return "Error, no se puede dividir por cero";
+`document.title` representa el texto de la etiqueta `<title>`.
+
+`document.body` representa la etiqueta `<body>` completa.
+
+## Leer el título de la página
+
+Podemos guardar el título de la página en una variable.
+
+```js
+let titulo = document.title;
+
+console.log(titulo);
+```
+
+Si en el HTML tenemos:
+
+```html
+<title>JavaScript</title>
+```
+
+entonces `document.title` devuelve el texto `"JavaScript"`.
+
+También podemos modificarlo:
+
+```js
+document.title = "Clase 07 - DOM";
+```
+
+## Seleccionar elementos por etiqueta
+
+El método `getElementsByTagName` busca elementos por nombre de etiqueta.
+
+```js
+let tituloTitle = document.getElementsByTagName("title")[0];
+let tituloH1 = document.getElementsByTagName("h1")[0];
+```
+
+Este método devuelve una colección, aunque encuentre un solo elemento. Por eso usamos `[0]` para acceder al
+primer resultado.
+
+Ejemplo:
+
+```js
+const parrafos = document.getElementsByTagName("p");
+
+console.log(parrafos[0]);
+```
+
+Si hay muchos párrafos, `parrafos[0]` es el primero, `parrafos[1]` es el segundo y así sucesivamente.
+
+## Seleccionar elementos por id
+
+El método `getElementById` busca un elemento por su atributo `id`.
+
+```js
+let titulo = document.getElementById("titulo");
+
+console.log(titulo);
+```
+
+Si en el HTML existe esto:
+
+```html
+<h1 id="titulo">Comision #92395</h1>
+```
+
+JavaScript puede encontrarlo usando `"titulo"`.
+
+Importante: el `id` debería ser único. No deberíamos tener dos elementos con el mismo `id` en el mismo HTML.
+
+## Seleccionar elementos por clase
+
+El método `getElementsByClassName` busca elementos por clase.
+
+```js
+const contenedores = document.getElementsByClassName("contenedor");
+
+console.log(contenedores);
+console.log(contenedores[0]);
+```
+
+Como varias etiquetas pueden tener la misma clase, este método devuelve una colección.
+
+Si el HTML tiene cuatro contenedores:
+
+```html
+<div class="contenedor"></div>
+<div class="contenedor"></div>
+<div class="contenedor"></div>
+<div class="contenedor"></div>
+```
+
+entonces:
+
+- `contenedores[0]` es el primer contenedor.
+- `contenedores[1]` es el segundo contenedor.
+- `contenedores[2]` es el tercer contenedor.
+- `contenedores[3]` es el cuarto contenedor.
+
+## Seleccionar elementos con `querySelector`
+
+`querySelector` permite buscar elementos usando selectores parecidos a CSS.
+
+```js
+const main = document.querySelector("#main");
+const primerContenedor = document.querySelector(".contenedor");
+const primerBoton = document.querySelector("button");
+```
+
+Reglas básicas:
+
+- Para buscar por id, usamos `#`.
+- Para buscar por clase, usamos `.`.
+- Para buscar por etiqueta, escribimos el nombre de la etiqueta.
+
+`querySelector` devuelve solamente el primer elemento que coincida.
+
+## Seleccionar varios elementos con `querySelectorAll`
+
+`querySelectorAll` también usa selectores de CSS, pero devuelve todos los elementos que coinciden.
+
+```js
+const botones = document.querySelectorAll(".button_grey");
+
+console.log(botones[0]);
+console.log(botones[1]);
+```
+
+En la clase se usó para seleccionar botones:
+
+```js
+let botonClick = document.querySelectorAll(".button_grey")[0];
+let botonAgregarObjeto = document.querySelectorAll(".button_grey")[1];
+```
+
+El primer botón está en la posición `0` y el segundo en la posición `1`.
+
+## Diferencia entre métodos de selección
+
+| Método | Busca por | Devuelve |
+| ------ | --------- | -------- |
+| `getElementById` | `id` | Un elemento o `null` |
+| `getElementsByClassName` | Clase | Una colección |
+| `getElementsByTagName` | Etiqueta | Una colección |
+| `querySelector` | Selector CSS | El primer elemento |
+| `querySelectorAll` | Selector CSS | Una lista de elementos |
+
+Para empezar:
+
+- Si tenés un `id`, podés usar `getElementById` o `querySelector("#id")`.
+- Si querés el primer elemento que coincida, podés usar `querySelector`.
+- Si querés muchos elementos, podés usar `querySelectorAll`.
+
+## Leer contenido con `innerText`
+
+`innerText` permite leer o cambiar el texto visible de un elemento.
+
+```js
+let tituloH1 = document.getElementsByTagName("h1")[0];
+
+console.log(tituloH1.innerText);
+```
+
+También podemos modificarlo.
+
+```js
+tituloH1.innerText = "Clase 07 - DOM";
+```
+
+Si usamos `innerText`, el navegador interpreta todo como texto. No interpreta etiquetas HTML.
+
+```js
+tituloH1.innerText = "<strong>Hola</strong>";
+```
+
+En pantalla se vería literalmente el texto `<strong>Hola</strong>`.
+
+## Leer contenido con `innerHTML`
+
+`innerHTML` permite leer o cambiar el contenido HTML interno de un elemento.
+
+```js
+console.log(contenedores[0].innerHTML);
+```
+
+También permite insertar etiquetas.
+
+```js
+contenedores[0].innerHTML = "<h2>Contenedor <strong>Modificado</strong></h2>";
+```
+
+En este caso, el navegador sí interpreta `<h2>` y `<strong>` como etiquetas HTML.
+
+## Diferencia entre `innerText` e `innerHTML`
+
+| Propiedad | Interpreta etiquetas | Uso recomendado |
+| --------- | -------------------- | --------------- |
+| `innerText` | No | Cambiar texto simple |
+| `innerHTML` | Sí | Insertar estructura HTML |
+
+Para principiantes, conviene usar `innerText` cuando solo queremos mostrar texto.
+
+`innerHTML` es útil, pero hay que usarlo con cuidado. Si insertamos contenido escrito por usuarios, puede
+generar problemas de seguridad. En ejercicios simples de clase no suele ser un problema, pero es importante
+saberlo desde el principio.
+
+## Crear elementos con `createElement`
+
+`document.createElement` crea una etiqueta nueva desde JavaScript.
+
+```js
+let parrafoP = document.createElement("p");
+```
+
+Este código crea un párrafo, pero todavía no lo muestra en la página. Primero existe en memoria, dentro de
+JavaScript.
+
+Luego podemos asignarle contenido:
+
+```js
+parrafoP.innerText = "Hola desde Coder | 2026";
+```
+
+## Agregar elementos con `appendChild`
+
+Para mostrar un elemento creado con JavaScript, tenemos que agregarlo dentro de otro elemento que ya exista en
+el DOM.
+
+```js
+const footer = document.querySelector("#footer");
+
+let parrafoP = document.createElement("p");
+parrafoP.innerText = "Hola desde Coder | 2026";
+
+footer.appendChild(parrafoP);
+```
+
+`appendChild` agrega el elemento al final del contenedor.
+
+En este caso:
+
+- `footer` es el contenedor padre.
+- `parrafoP` es el elemento hijo.
+- El párrafo queda dentro del footer.
+
+## Crear listas desde JavaScript
+
+Una práctica muy común es crear listas usando datos de JavaScript.
+
+```js
+const personasArray = ["Franco", "Sol", "Maria", "Gustavo", "Diego"];
+
+function cargarPersonasAlDOM() {
+    let titulo = document.getElementById("tituloPersonas");
+    titulo.innerText = "Personas Cargadas";
+
+    let personasElement = document.getElementById("personas");
+
+    for (const persona of personasArray) {
+        let li = document.createElement("li");
+        li.innerText = persona;
+        personasElement.appendChild(li);
     }
-
-    return x / y;
-};
-
-console.log(operarNumeros(5, 10, suma));
-console.log(operarNumeros(125, 150, resta));
-console.log(operarNumeros(53, 104, multiplicacion));
-console.log(operarNumeros(54, 110, division));
-console.log(operarNumeros(54, 0, division));
-```
-
-La función `operarNumeros` no necesita saber cómo sumar, restar, multiplicar o dividir. Solo recibe la
-operación y la ejecuta.
-
-## Funciones que devuelven funciones
-
-Una función también puede crear y devolver otra función.
-
-```js
-const crearMultiplicador = (factor) => {
-    return (numero) => numero * factor;
-};
-
-const duplicar = crearMultiplicador(2);
-const triplicar = crearMultiplicador(3);
-
-console.log(duplicar(5));
-console.log(triplicar(5));
-```
-
-`crearMultiplicador` devuelve una función nueva que recuerda el valor de `factor`.
-
-## Arrays
-
-Un array es una lista ordenada de valores. Puede guardar números, strings, booleanos, objetos u otros arrays.
-
-```js
-const numeros = [1, 2, 3];
-const palabras = ["Hola", "Mundo"];
-const booleanos = [true, false, true];
-```
-
-Los elementos se acceden por índice. El primer elemento está en la posición `0`.
-
-```js
-const cursos = ["JavaScript", "React", "Backend"];
-
-console.log(cursos[0]);
-console.log(cursos[1]);
-console.log(cursos.length);
-```
-
-Aunque un array esté guardado en una constante, sus elementos internos pueden modificarse.
-
-```js
-const numeros = [1, 2, 3];
-
-numeros.push(4);
-
-console.log(numeros);
-```
-
-Lo que no se puede hacer es reasignar la constante completa.
-
-```js
-const numeros = [1, 2, 3];
-
-// Esto daría error:
-// numeros = [4, 5, 6];
-```
-
-## Arrays de objetos
-
-En JavaScript es muy común trabajar con arrays de objetos. Cada objeto representa una entidad y el array
-representa una colección.
-
-```js
-const productos = [
-    { id: 1, nombre: "Azucar", precio: 1800, disponible: true },
-    { id: 2, nombre: "Yerba", precio: 2560, disponible: false },
-    { id: 3, nombre: "Coca Cola", precio: 3600, disponible: true },
-    { id: 4, nombre: "Pepsi", precio: 3200, disponible: false },
-    { id: 5, nombre: "Chocolate", precio: 18000, disponible: true },
-];
-```
-
-Este tipo de estructura permite filtrar, buscar, transformar y ordenar información de forma clara.
-
-## Métodos de array
-
-Los métodos de array permiten recorrer o procesar arrays sin escribir un `for` manual en cada caso.
-
-La mayoría recibe una callback con esta forma:
-
-```js
-array.metodo((elemento, indice, arrayCompleto) => {
-    // Codigo a ejecutar
-});
-```
-
-No siempre usamos los tres parámetros. Muchas veces alcanza con usar solo `elemento`.
-
-## `forEach`
-
-`forEach` ejecuta una función por cada elemento del array. No crea un nuevo array y no está pensado para
-devolver un resultado.
-
-Sirve para acciones como:
-
-- Mostrar datos por consola.
-- Modificar una estructura externa.
-- Ejecutar una acción por cada elemento.
-
-```js
-const numeros = [1, 2, 3, -52, 99];
-
-numeros.forEach((num) => {
-    console.log(`Imprimiendo el numero: ${num}`);
-});
-```
-
-También podemos usar el índice.
-
-```js
-const numeros = [1, 2, 3];
-
-numeros.forEach((num, index) => {
-    console.log(`Numero: ${num}, indice: ${index}`);
-});
-```
-
-`forEach` puede recibir el array completo como tercer parámetro.
-
-```js
-const numeros = [1, 2, 3];
-
-numeros.forEach((num, index, array) => {
-    array[index] = num * 3;
-});
-
-console.log(numeros);
-```
-
-Aunque esto funciona, cuando queremos transformar todos los elementos suele ser más claro usar `map`.
-
-## Crear objetos con `forEach`
-
-Podemos recorrer un array y guardar información en un objeto.
-
-```js
-const palabras = ["Hola", "Mundo", "Coder"];
-const inventario = {};
-
-palabras.forEach((palabra, indice) => {
-    inventario[indice] = palabra;
-});
-
-console.log(inventario);
-```
-
-Resultado:
-
-```js
-{
-    0: "Hola",
-    1: "Mundo",
-    2: "Coder",
 }
-```
 
-## `filter`
-
-`filter` crea un nuevo array con los elementos que cumplen una condición.
-
-La callback debe devolver:
-
-- `true` si el elemento debe quedar en el nuevo array.
-- `false` si el elemento debe quedar afuera.
-
-```js
-const numeros = [1, 2, 3, -52, 99, 234, -234, 2643];
-
-const mayoresACien = numeros.filter((num) => num > 100);
-
-console.log(mayoresACien);
-```
-
-Ejemplo con objetos:
-
-```js
-const cursos = [
-    { nombre: "JavaScript", precio: 180000 },
-    { nombre: "React", precio: 160000 },
-    { nombre: "Angular", precio: 190000 },
-    { nombre: "SQL", precio: 110000 },
-    { nombre: "Backend", precio: 360000 },
-];
-
-const cursosEconomicos = cursos.filter((curso) => curso.precio <= 180000);
-const cursosCaros = cursos.filter((curso) => curso.precio > 180000);
-
-console.log(cursosEconomicos);
-console.log(cursosCaros);
-```
-
-`filter` no modifica el array original.
-
-## `map`
-
-`map` crea un nuevo array transformando cada elemento del array original.
-
-Se usa cuando queremos obtener otro array con la misma cantidad de elementos, pero con otra forma o valor.
-
-```js
-const numeros = [1, 2, 53, -900, 5, 2];
-
-const dobles = numeros.map((num) => num * 2);
-
-console.log(dobles);
-```
-
-Ejemplo con strings:
-
-```js
-const frutas = ["Banana", "Pera", "Manzana", "Limon"];
-
-const frutasConMayusculas = frutas.map((fruta) => fruta.toUpperCase());
-
-console.log(frutasConMayusculas);
-```
-
-Ejemplo con objetos:
-
-```js
-const cursos = [
-    { nombre: "JavaScript", precio: 180000 },
-    { nombre: "React", precio: 160000 },
-    { nombre: "Angular", precio: 190000 },
-    { nombre: "SQL", precio: 110000 },
-    { nombre: "Backend", precio: 360000 },
-];
-
-const nombresDeCursos = cursos.map((curso) => curso.nombre);
-const preciosDeCursos = cursos.map((curso) => curso.precio);
-
-console.log(nombresDeCursos);
-console.log(preciosDeCursos);
-```
-
-## `map` con condiciones
-
-Dentro de `map` podemos usar `if` o un operador ternario para devolver distintos valores.
-
-```js
-const booleanos = [true, false, false, true, true];
-
-const booleanosToText = booleanos.map((valor) => {
-    if (valor) {
-        return "Verdadero";
-    }
-
-    return "Falso";
-});
-
-console.log(booleanosToText);
-```
-
-La misma idea usando operador ternario:
-
-```js
-const booleanos = [true, false, false, true, true];
-
-const booleanosToText = booleanos.map((valor) => (valor ? "Verdadero" : "Falso"));
-
-console.log(booleanosToText);
-```
-
-Ejemplo con productos:
-
-```js
-const productos = [
-    { id: 1, nombre: "Azucar", precio: 1800, disponible: true },
-    { id: 2, nombre: "Yerba", precio: 2560, disponible: false },
-    { id: 3, nombre: "Coca Cola", precio: 3600, disponible: true },
-    { id: 4, nombre: "Pepsi", precio: 3200, disponible: false },
-    { id: 5, nombre: "Chocolate", precio: 18000, disponible: true },
-];
-
-const stock = productos.map((producto) => {
-    const disponibilidad = producto.disponible ? "Tiene stock" : "No tiene stock";
-
-    return `El producto ${producto.nombre} ${disponibilidad} - Precio: $${producto.precio}`;
-});
-
-console.log(stock);
-```
-
-## `reduce`
-
-`reduce` reduce un array a un único resultado.
-
-Ese resultado puede ser:
-
-- Un número.
-- Un string.
-- Un objeto.
-- Un array.
-- Cualquier otro valor que necesitemos construir.
-
-La estructura general es:
-
-```js
-const resultado = array.reduce((acumulador, elementoActual) => {
-    return nuevoAcumulador;
-}, valorInicial);
-```
-
-El acumulador guarda el resultado parcial. El valor inicial define cómo empieza ese acumulador.
-
-## `reduce` para sumar números
-
-```js
-const numeros = [1, 2, 3, -52, 990, 234, 5];
-
-const suma = numeros.reduce((acumulador, numero) => acumulador + numero, 0);
-
-console.log(suma);
+cargarPersonasAlDOM();
 ```
 
 Paso a paso:
 
-| Vuelta | Acumulador | Número actual | Resultado |
-| ------ | ---------- | ------------- | --------- |
-| 1      | 0          | 1             | 1         |
-| 2      | 1          | 2             | 3         |
-| 3      | 3          | 3             | 6         |
-| 4      | 6          | -52           | -46       |
+1. Se crea un array de personas.
+2. Se selecciona el título donde se va a mostrar `"Personas Cargadas"`.
+3. Se selecciona la lista `<ul id="personas">`.
+4. Se recorre el array con `for...of`.
+5. Por cada persona, se crea un `<li>`.
+6. Se escribe el nombre de la persona dentro del `<li>`.
+7. Se agrega el `<li>` dentro del `<ul>`.
 
-## `reduce` para crear objetos
+## Recorrer arrays con `for...of`
 
-También podemos usar `reduce` para transformar un array en un objeto.
-
-```js
-const cursos = [
-    { nombre: "JavaScript", precio: 180000 },
-    { nombre: "React", precio: 160000 },
-    { nombre: "Angular", precio: 190000 },
-    { nombre: "SQL", precio: 110000 },
-    { nombre: "Backend", precio: 360000 },
-];
-
-const cursosObjeto = cursos.reduce((acc, curso) => {
-    acc[curso.nombre] = curso.precio;
-
-    return acc;
-}, {});
-
-console.log(cursosObjeto);
-```
-
-Resultado:
+`for...of` permite recorrer los valores de un array.
 
 ```js
-{
-    JavaScript: 180000,
-    React: 160000,
-    Angular: 190000,
-    SQL: 110000,
-    Backend: 360000,
+const nombres = ["Ana", "Luis", "Marta"];
+
+for (const nombre of nombres) {
+    console.log(nombre);
 }
 ```
 
-## `reduce` para contar repeticiones
+En cada vuelta, la variable `nombre` toma un valor distinto del array.
 
-```js
-const frutas = [
-    "Banana",
-    "Banana",
-    "Banana",
-    "Pera",
-    "Manzana",
-    "Limon",
-    "Pera",
-    "Manzana",
-    "Limon",
-    "Pera",
-];
+En DOM, esto sirve para crear un elemento por cada dato.
 
-const frutasObjeto = frutas.reduce((acc, fruta) => {
-    acc[fruta] = (acc[fruta] || 0) + 1;
+## Cargar objetos en el DOM
 
-    return acc;
-}, {});
-
-console.log(frutasObjeto);
-```
-
-La expresión `(acc[fruta] || 0) + 1` significa:
-
-- Si la fruta ya existe en el objeto, toma su valor actual y suma `1`.
-- Si todavía no existe, usa `0` y suma `1`.
-
-## `find`
-
-`find` devuelve el primer elemento que cumple una condición.
-
-Si no encuentra ninguno, devuelve `undefined`.
+Muchas veces los datos no son simples strings, sino objetos.
 
 ```js
 const productos = [
-    { id: 1, nombre: "Azucar", precio: 1800, disponible: true },
-    { id: 2, nombre: "Yerba", precio: 2560, disponible: false },
-    { id: 3, nombre: "Coca Cola", precio: 3600, disponible: true },
-    { id: 4, nombre: "Pepsi", precio: 3200, disponible: false },
-    { id: 5, nombre: "Chocolate", precio: 18000, disponible: true },
+    { id: 1, nombre: "Azucar", precio: 1580, stock: 1500 },
+    { id: 2, nombre: "Yerba", precio: 1980, stock: 360 },
+    { id: 3, nombre: "Chocolate", precio: 15080, stock: 160 },
 ];
-
-const productoBuscado = productos.find((prod) => prod.id === 3);
-
-console.log(productoBuscado);
 ```
 
-Buscar por nombre:
+Cada producto tiene varias propiedades. Para mostrarlo en pantalla, armamos un texto usando esas propiedades.
 
 ```js
-const productoBuscadoPorNombre = productos.find((prod) => prod.nombre.toLowerCase() === "pepsi");
+let item = document.createElement("li");
 
-console.log(productoBuscadoPorNombre);
+item.textContent = `ID: ${producto.id}, Nombre: ${producto.nombre}, Precio: $${producto.precio}.-`;
 ```
 
-Buscar el primer producto disponible:
+El uso de template strings con comillas invertidas permite mezclar texto con variables de forma clara.
+
+## Ejemplo completo con productos
 
 ```js
-const productoDisponible = productos.find((prod) => prod.disponible === true);
+const cargarObjetosDelArrayAlDOM = () => {
+    const arrayDeObjetos = [
+        { id: 1, nombre: "Azucar", precio: 1580, stock: 1500 },
+        { id: 2, nombre: "Yerba", precio: 1980, stock: 360 },
+        { id: 3, nombre: "Chocolate", precio: 15080, stock: 160 },
+        { id: 4, nombre: "Coca Cola", precio: 3200, stock: 290 },
+        { id: 5, nombre: "Pepsi", precio: 3105, stock: 180 },
+    ];
 
-console.log(productoDisponible);
+    let main = document.querySelector("#main");
+    let sectionOfMain = document.createElement("section");
+
+    let lista = document.createElement("ul");
+    lista.id = "productos-id";
+
+    arrayDeObjetos.forEach((objeto) => {
+        let item = document.createElement("li");
+
+        item.textContent =
+            `ID: ${objeto.id}, Nombre: ${objeto.nombre}, ` +
+            `Precio: $${objeto.precio}.-, Stock: ${objeto.stock} Unid.`;
+
+        lista.appendChild(item);
+    });
+
+    sectionOfMain.appendChild(lista);
+    main.appendChild(sectionOfMain);
+};
+
+cargarObjetosDelArrayAlDOM();
 ```
 
-También se puede escribir de forma más corta:
+Este ejemplo combina varios temas:
+
+- Función flecha.
+- Array de objetos.
+- Selección del `main`.
+- Creación de una sección.
+- Creación de una lista.
+- Recorrido con `forEach`.
+- Creación de elementos `<li>`.
+- Uso de `textContent`.
+- Inserción de elementos con `appendChild`.
+
+## `innerText` y `textContent`
+
+En la clase aparecen `innerText` y `textContent`.
+
+Los dos sirven para trabajar con texto.
 
 ```js
-const productoDisponible = productos.find((prod) => prod.disponible);
-
-console.log(productoDisponible);
+elemento.innerText = "Hola";
+elemento.textContent = "Hola";
 ```
 
-## `some`
+Para ejercicios iniciales, ambos pueden parecer iguales. La diferencia principal es que `innerText` está más
+relacionado con el texto visible en pantalla, mientras que `textContent` trabaja con el contenido de texto del
+nodo.
 
-`some` verifica si al menos un elemento cumple una condición.
+En la práctica:
 
-Devuelve un booleano:
+- `innerText` se usa mucho para texto visible.
+- `textContent` suele ser una buena opción para asignar texto simple de forma directa.
 
-- `true` si encuentra al menos un elemento que cumple.
-- `false` si no encuentra ninguno.
+Lo importante es no usar `innerHTML` si no necesitamos insertar etiquetas.
+
+## Qué son los eventos
+
+Un evento es algo que ocurre en la página.
+
+Ejemplos de eventos:
+
+- El usuario hace click.
+- El usuario pasa el mouse por encima de un elemento.
+- El usuario mueve el mouse.
+- El usuario escribe en un input.
+- La página termina de cargar.
+
+JavaScript puede escuchar esos eventos y ejecutar código cuando ocurren.
+
+## Escuchar eventos con `addEventListener`
+
+`addEventListener` permite decirle a un elemento: cuando pase este evento, ejecutá esta función.
 
 ```js
-const productos = [
-    { id: 1, nombre: "Azucar", precio: 1800, disponible: true },
-    { id: 2, nombre: "Yerba", precio: 2560, disponible: false },
-    { id: 3, nombre: "Coca Cola", precio: 3600, disponible: true },
-    { id: 4, nombre: "Pepsi", precio: 3200, disponible: false },
-    { id: 5, nombre: "Chocolate", precio: 18000, disponible: true },
-];
-
-const existePepsi = productos.some((prod) => prod.nombre.toLowerCase() === "pepsi");
-
-console.log(existePepsi);
+botonClick.addEventListener("click", () => {
+    console.log("Hizo click");
+});
 ```
 
-Verificar disponibilidad:
+La estructura general es:
 
 ```js
-const hayDisponibilidad = productos.some((prod) => prod.disponible);
-
-console.log(hayDisponibilidad);
+elemento.addEventListener("evento", () => {
+    // Codigo que se ejecuta cuando ocurre el evento
+});
 ```
 
-`some` es útil cuando solo nos importa saber si existe al menos una coincidencia, no cuál es.
+El primer argumento es el nombre del evento.
 
-## Diferencia entre `find` y `some`
+El segundo argumento es la función que se ejecuta cuando el evento ocurre.
 
-Aunque se parecen, no devuelven lo mismo.
+## Evento `click`
 
-| Método | Qué devuelve | Cuándo usarlo |
-| ------ | ------------ | ------------- |
-| `find` | El primer elemento encontrado o `undefined` | Cuando necesitás el dato completo |
-| `some` | `true` o `false` | Cuando solo necesitás saber si existe |
+El evento `click` ocurre cuando el usuario hace click sobre un elemento.
+
+```js
+let botonClick = document.querySelectorAll(".button_grey")[0];
+const cuerpo = document.body;
+
+botonClick.addEventListener("click", () => {
+    cuerpo.style.backgroundColor = "blue";
+    cuerpo.style.color = "white";
+});
+```
+
+Cuando el usuario hace click:
+
+1. Se ejecuta la función.
+2. Cambia el color de fondo del `body`.
+3. Cambia el color del texto del `body`.
+
+## Cambiar estilos desde JavaScript
+
+Los elementos del DOM tienen una propiedad `style`.
+
+```js
+cuerpo.style.backgroundColor = "blue";
+cuerpo.style.color = "white";
+```
+
+En CSS escribiríamos:
+
+```css
+body {
+    background-color: blue;
+    color: white;
+}
+```
+
+En JavaScript, las propiedades con guion se escriben en camelCase:
+
+| CSS | JavaScript |
+| --- | ---------- |
+| `background-color` | `backgroundColor` |
+| `font-size` | `fontSize` |
+| `margin-top` | `marginTop` |
+| `border-radius` | `borderRadius` |
 
 Ejemplo:
 
 ```js
-const producto = productos.find((prod) => prod.nombre === "Pepsi");
-const existeProducto = productos.some((prod) => prod.nombre === "Pepsi");
-
-console.log(producto);
-console.log(existeProducto);
+tituloH1.style.fontSize = "40px";
+tituloH1.style.color = "red";
 ```
 
-## `sort`
+Los valores se escriben como strings.
 
-`sort` ordena los elementos de un array.
+## Evento `mouseover`
 
-Importante: `sort` modifica el array original.
+El evento `mouseover` ocurre cuando el mouse entra en un elemento.
 
 ```js
-const frutas = ["Banana", "Pera", "Manzana", "Limon"];
-
-frutas.sort();
-
-console.log(frutas);
+contenedores[0].addEventListener("mouseover", () => {
+    let h4Cont = contenedores[0].querySelector("h4");
+    h4Cont.style.color = "green";
+});
 ```
 
-Con strings, el orden por defecto suele ser suficiente para ordenar alfabéticamente.
+Paso a paso:
 
-## `sort` con números
+1. Se toma el primer contenedor.
+2. Se escucha el evento `mouseover`.
+3. Cuando el mouse pasa por encima, se busca el `h4` dentro de ese contenedor.
+4. Se cambia el color del `h4`.
 
-Por defecto, `sort` convierte los valores a texto antes de compararlos. Por eso puede dar resultados
-inesperados con números.
+La línea:
 
 ```js
-const numeros = [40, 1, 5, 200];
-
-numeros.sort();
-
-console.log(numeros);
+let h4Cont = contenedores[0].querySelector("h4");
 ```
 
-Resultado:
+busca un `h4`, pero solamente dentro del primer contenedor. No busca en toda la página.
+
+## Evitar repetir código
+
+En la clase se escribió un evento para cada contenedor.
 
 ```js
-[1, 200, 40, 5]
+contenedores[0].addEventListener("mouseover", () => {
+    let h4Cont = contenedores[0].querySelector("h4");
+    h4Cont.style.color = "green";
+});
+
+contenedores[1].addEventListener("mouseover", () => {
+    let h4Cont = contenedores[1].querySelector("h4");
+    h4Cont.style.color = "blue";
+});
 ```
 
-Para ordenar números correctamente, usamos una función de comparación.
+Esto está bien para practicar. Más adelante podemos reducir repetición usando funciones.
 
 ```js
-const numeros = [40, 1, 5, 200];
+const cambiarColorTitulo = (contenedor, color) => {
+    const h4 = contenedor.querySelector("h4");
+    h4.style.color = color;
+};
 
-numeros.sort((a, b) => a - b);
+contenedores[0].addEventListener("mouseover", () => {
+    cambiarColorTitulo(contenedores[0], "green");
+});
 
-console.log(numeros);
+contenedores[1].addEventListener("mouseover", () => {
+    cambiarColorTitulo(contenedores[1], "blue");
+});
 ```
 
-`(a, b) => a - b` ordena de menor a mayor.
+La función recibe:
+
+- El contenedor donde tiene que buscar.
+- El color que tiene que aplicar.
+
+Así evitamos escribir la misma lógica muchas veces.
+
+## Agregar elementos con un botón
+
+También podemos usar eventos para agregar datos de a uno.
 
 ```js
-const numeros = [40, 1, 5, 200];
+let botonAgregarObjeto = document.querySelectorAll(".button_grey")[1];
+let indiceObjeto = 0;
 
-numeros.sort((a, b) => b - a);
+botonAgregarObjeto.addEventListener("click", () => {
+    let listaProductos = document.querySelector("#productos-id");
 
-console.log(numeros);
+    if (indiceObjeto < arrayDeObjetos.length) {
+        let item = document.createElement("li");
+        const objeto = arrayDeObjetos[indiceObjeto];
+
+        item.textContent =
+            `ID: ${objeto.id}, Nombre: ${objeto.nombre}, ` +
+            `Precio: $${objeto.precio}.-, Stock: ${objeto.stock} Unid.`;
+
+        listaProductos.appendChild(item);
+        indiceObjeto++;
+    } else {
+        alert("Todos los productos ya fueron agregados.!");
+    }
+});
 ```
 
-`(a, b) => b - a` ordena de mayor a menor.
+Este código usa una variable `indiceObjeto` para saber cuál es el próximo producto que debe agregar.
 
-## Cómo funciona la comparación de `sort`
-
-La función de comparación recibe dos valores: `a` y `b`.
-
-- Si retorna un número negativo, `a` queda antes que `b`.
-- Si retorna `0`, el orden entre `a` y `b` no cambia.
-- Si retorna un número positivo, `b` queda antes que `a`.
-
-Ejemplo:
+Al principio:
 
 ```js
-const ordenAscendente = (a, b) => a - b;
-
-console.log(ordenAscendente(40, 1));
+let indiceObjeto = 0;
 ```
 
-Como `40 - 1` da `39`, el resultado es positivo. Entonces `1` queda antes que `40`.
+Entonces se agrega el producto en la posición `0`.
 
-## `sort` con objetos
-
-Para ordenar objetos, comparamos una propiedad.
+Después:
 
 ```js
-const cursos = [
-    { nombre: "JavaScript", precio: 180000 },
-    { nombre: "React", precio: 160000 },
-    { nombre: "Angular", precio: 190000 },
-    { nombre: "SQL", precio: 110000 },
-    { nombre: "Backend", precio: 360000 },
-];
-
-cursos.sort((a, b) => a.precio - b.precio);
-
-console.log(cursos);
+indiceObjeto++;
 ```
 
-Ordenar por nombre:
+El índice aumenta en `1`. En el siguiente click, se agrega el producto en la posición `1`.
+
+## La condición antes de agregar
+
+Esta condición evita intentar agregar un producto que no existe.
+
+```js
+if (indiceObjeto < arrayDeObjetos.length) {
+    // Agregar producto
+} else {
+    alert("Todos los productos ya fueron agregados.!");
+}
+```
+
+Si el array tiene seis productos, sus índices van de `0` a `5`.
+
+Cuando `indiceObjeto` llega a `6`, ya no hay un producto en esa posición. Por eso usamos:
+
+```js
+indiceObjeto < arrayDeObjetos.length
+```
+
+Mientras la condición sea verdadera, se puede agregar un producto.
+
+Cuando la condición sea falsa, mostramos un mensaje.
+
+## Qué es `alert`
+
+`alert` muestra una ventana simple del navegador.
+
+```js
+alert("Todos los productos ya fueron agregados.!");
+```
+
+Sirve para prácticas iniciales, pero en aplicaciones reales suele reemplazarse por mensajes dentro del HTML,
+porque los `alert` interrumpen la navegación del usuario.
+
+## Diferencia entre cargar todo y cargar de a uno
+
+En la clase aparecen dos formas de cargar productos.
+
+Primera forma: cargar todo el array junto.
+
+```js
+arrayDeObjetos.forEach((objeto) => {
+    let item = document.createElement("li");
+    item.textContent = objeto.nombre;
+    lista.appendChild(item);
+});
+```
+
+Segunda forma: cargar un elemento por cada click.
+
+```js
+botonAgregarObjeto.addEventListener("click", () => {
+    const objeto = arrayDeObjetos[indiceObjeto];
+    indiceObjeto++;
+});
+```
+
+La primera forma sirve cuando queremos mostrar toda la información al iniciar la página.
+
+La segunda forma sirve cuando queremos que el usuario controle cuándo aparece un nuevo dato.
+
+## Buenas prácticas iniciales
+
+Al trabajar con DOM, conviene seguir estas ideas:
+
+- Seleccionar elementos una sola vez cuando sea posible.
+- Usar nombres claros para las variables.
+- Crear funciones para tareas repetidas.
+- Usar `innerText` o `textContent` cuando solo se agrega texto.
+- Usar `innerHTML` solamente cuando necesitamos insertar etiquetas.
+- Verificar que un elemento exista antes de modificarlo.
+- Separar la creación de elementos de los eventos cuando el código empieza a crecer.
+- Probar seguido en la consola del navegador.
+
+## Errores comunes
+
+Un error común es olvidarse de acceder a una posición cuando usamos métodos que devuelven colecciones.
+
+```js
+const botones = document.querySelectorAll(".button_grey");
+
+botones.addEventListener("click", () => {
+    console.log("Click");
+});
+```
+
+Esto está mal porque `botones` es una lista, no un botón individual.
+
+Una forma correcta sería:
+
+```js
+const botones = document.querySelectorAll(".button_grey");
+
+botones[0].addEventListener("click", () => {
+    console.log("Click");
+});
+```
+
+Otro error común es seleccionar un elemento antes de que exista en el HTML. En este proyecto, el script se
+carga al final del `body`, por eso JavaScript puede encontrar los elementos.
+
+```html
+<script src="assets/js/index.js"></script>
+```
+
+Si el script estuviera en el `head`, habría que esperar a que el DOM cargue antes de seleccionar elementos.
+
+## Ejemplo integrador comentado
 
 ```js
 const productos = [
-    { id: 1, nombre: "Azucar", precio: 1800, disponible: true },
-    { id: 2, nombre: "Yerba", precio: 2560, disponible: false },
-    { id: 3, nombre: "Coca Cola", precio: 3600, disponible: true },
+    { id: 1, nombre: "Azucar", precio: 1580, stock: 1500 },
+    { id: 2, nombre: "Yerba", precio: 1980, stock: 360 },
+    { id: 3, nombre: "Chocolate", precio: 15080, stock: 160 },
 ];
 
-productos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+const main = document.querySelector("#main");
 
-console.log(productos);
+const section = document.createElement("section");
+const titulo = document.createElement("h2");
+const lista = document.createElement("ul");
+
+titulo.innerText = "Productos";
+lista.id = "productos-id";
+
+productos.forEach((producto) => {
+    const item = document.createElement("li");
+
+    item.textContent =
+        `ID: ${producto.id}, Nombre: ${producto.nombre}, ` +
+        `Precio: $${producto.precio}.-, Stock: ${producto.stock} Unid.`;
+
+    lista.appendChild(item);
+});
+
+section.appendChild(titulo);
+section.appendChild(lista);
+main.appendChild(section);
 ```
 
-`localeCompare` compara textos y sirve para ordenar strings de forma más clara.
+Este ejemplo crea toda una sección desde JavaScript:
 
-## Ordenar sin modificar el original
+1. Selecciona el `main`.
+2. Crea una sección.
+3. Crea un título.
+4. Crea una lista.
+5. Recorre productos.
+6. Crea un item por cada producto.
+7. Agrega cada item a la lista.
+8. Agrega la lista a la sección.
+9. Agrega la sección al `main`.
 
-Como `sort` modifica el array original, podemos crear una copia antes de ordenar.
+## Resumen de la clase
 
-```js
-const numeros = [40, 1, 5, 200];
+En esta clase se practicó cómo usar JavaScript para modificar una página HTML.
 
-const numerosOrdenados = [...numeros].sort((a, b) => a - b);
+Los conceptos principales fueron:
 
-console.log(numeros);
-console.log(numerosOrdenados);
-```
+- El DOM representa el HTML como objetos.
+- `document` permite acceder a la página.
+- Podemos seleccionar elementos por etiqueta, clase, id o selector CSS.
+- `innerText`, `textContent` e `innerHTML` permiten leer y modificar contenido.
+- `createElement` crea elementos nuevos.
+- `appendChild` agrega elementos dentro de otros.
+- Los arrays se pueden recorrer para cargar datos en pantalla.
+- Los objetos se pueden transformar en texto visible para el usuario.
+- `addEventListener` permite reaccionar a eventos.
+- Los eventos `click` y `mouseover` permiten crear interacción.
+- La propiedad `style` permite cambiar estilos desde JavaScript.
 
-El operador spread `...` copia los elementos del array dentro de un array nuevo.
-
-## Encadenar métodos
-
-Los métodos que devuelven arrays, como `filter` y `map`, se pueden encadenar.
-
-```js
-const productos = [
-    { id: 1, nombre: "Azucar", precio: 1800, disponible: true },
-    { id: 2, nombre: "Yerba", precio: 2560, disponible: false },
-    { id: 3, nombre: "Coca Cola", precio: 3600, disponible: true },
-    { id: 4, nombre: "Pepsi", precio: 3200, disponible: false },
-    { id: 5, nombre: "Chocolate", precio: 18000, disponible: true },
-];
-
-const nombresDisponibles = productos
-    .filter((producto) => producto.disponible)
-    .map((producto) => producto.nombre);
-
-console.log(nombresDisponibles);
-```
-
-Este código primero filtra los productos disponibles y después obtiene sus nombres.
-
-## Cuándo usar cada método
-
-| Método | Devuelve | Uso principal | Modifica el original |
-| ------ | -------- | ------------- | -------------------- |
-| `forEach` | `undefined` | Ejecutar una acción por cada elemento | No directamente |
-| `filter` | Un nuevo array | Quedarse con algunos elementos | No |
-| `map` | Un nuevo array | Transformar cada elemento | No |
-| `reduce` | Un valor acumulado | Calcular o construir un resultado final | No |
-| `find` | Un elemento o `undefined` | Buscar el primer elemento que cumple | No |
-| `some` | Un booleano | Saber si existe al menos una coincidencia | No |
-| `sort` | El mismo array ordenado | Ordenar elementos | Sí |
-
-## Reglas prácticas
-
-- Usá `forEach` cuando querés hacer algo por cada elemento y no necesitás crear un resultado nuevo.
-- Usá `filter` cuando querés obtener una parte del array.
-- Usá `map` cuando querés transformar todos los elementos.
-- Usá `reduce` cuando querés calcular un único resultado o construir un objeto.
-- Usá `find` cuando querés obtener el primer elemento que cumple una condición.
-- Usá `some` cuando solo querés saber si algo existe.
-- Usá `sort` cuando querés ordenar, recordando que modifica el array original.
-
-## Ejemplo integrador
-
-```js
-const productos = [
-    { id: 1, nombre: "Azucar", precio: 1800, disponible: true },
-    { id: 2, nombre: "Yerba", precio: 2560, disponible: false },
-    { id: 3, nombre: "Coca Cola", precio: 3600, disponible: true },
-    { id: 4, nombre: "Pepsi", precio: 3200, disponible: false },
-    { id: 5, nombre: "Chocolate", precio: 18000, disponible: true },
-];
-
-const productosDisponibles = productos.filter((producto) => producto.disponible);
-const nombres = productos.map((producto) => producto.nombre);
-const total = productos.reduce((acc, producto) => acc + producto.precio, 0);
-const pepsi = productos.find((producto) => producto.nombre.toLowerCase() === "pepsi");
-const hayChocolate = productos.some((producto) => producto.nombre.toLowerCase() === "chocolate");
-const ordenadosPorPrecio = [...productos].sort((a, b) => a.precio - b.precio);
-
-console.log(productosDisponibles);
-console.log(nombres);
-console.log(total);
-console.log(pepsi);
-console.log(hayChocolate);
-console.log(ordenadosPorPrecio);
-```
+La idea más importante es que JavaScript no sirve solamente para hacer cálculos. También sirve para construir
+interfaces, responder a acciones del usuario y mostrar información dinámica en una página web.
 
 ## Autor
 
