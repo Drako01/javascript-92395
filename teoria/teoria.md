@@ -1,807 +1,1029 @@
-# Teoría clase 07: DOM, creación de elementos y eventos
+# Teoría clase 08: asincronía, promesas, fetch y renderizado dinámico
 
-## Qué es el DOM
+## Qué se trabajó en esta clase
 
-DOM significa `Document Object Model`, en español, modelo de objetos del documento.
+En esta clase se continuó trabajando con JavaScript en el navegador, pero sumando un tema clave:
+la asincronía.
 
-Cuando el navegador carga un archivo HTML, no lo deja como un simple texto. El navegador interpreta ese HTML
-y construye una estructura de objetos. Esa estructura representa todas las etiquetas de la página: `html`,
-`head`, `body`, `main`, `h1`, `div`, `button`, `footer` y cualquier otra etiqueta que exista.
+Hasta ahora, muchos programas se ejecutaban de arriba hacia abajo, una línea después de la otra. En esta
+clase vimos que algunas tareas no terminan inmediatamente. Por ejemplo:
 
-JavaScript puede usar esa estructura para leer y modificar la página mientras el usuario la está usando.
+- Esperar unos segundos antes de ejecutar una acción.
+- Ejecutar una tarea cada cierto intervalo.
+- Pedir datos a un archivo JSON.
+- Pedir datos a una API externa.
+- Convertir una respuesta HTTP a objetos de JavaScript.
+- Renderizar tarjetas en el HTML con datos recibidos.
 
-Con JavaScript podemos:
+Los archivos principales usados en la clase fueron:
 
-- Leer el texto de un título.
-- Cambiar el contenido de un elemento.
-- Crear etiquetas nuevas.
-- Agregar elementos dentro de otros.
-- Cambiar estilos.
-- Escuchar clicks del usuario.
-- Reaccionar cuando el mouse pasa por encima de un elemento.
-- Cargar datos de un array dentro del HTML.
+- `assets/js/index.js`: DOM, navbar, footer, modo oscuro y `localStorage`.
+- `assets/js/products.js`: asincronía, `setTimeout`, `setInterval`, promesas, `fetch` y productos.
+- `assets/js/movies.js`: `async/await`, API externa y renderizado de películas.
+- `productos.json`: datos locales de productos.
+- `products.html` y `movies.html`: contenedores donde se muestran los datos.
 
-La idea más importante es esta: el DOM es el puente entre JavaScript y el HTML.
+## Repaso: el DOM como base
 
-## El objeto `document`
+Antes de hablar de asincronía, seguimos usando el DOM.
 
-`document` es un objeto global que representa la página actual.
+El DOM es la representación del HTML como objetos que JavaScript puede leer y modificar.
 
-```js
-console.log(document);
-```
-
-Ese código muestra en consola el documento HTML completo interpretado por el navegador.
-
-A partir de `document`, podemos buscar elementos, crear elementos y acceder a partes principales de la
-página.
+En el proyecto aparece esta abreviación:
 
 ```js
-console.log(document.title);
-console.log(document.body);
+const D = document;
 ```
 
-`document.title` representa el texto de la etiqueta `<title>`.
-
-`document.body` representa la etiqueta `<body>` completa.
-
-## Leer el título de la página
-
-Podemos guardar el título de la página en una variable.
+Esto permite escribir:
 
 ```js
-let titulo = document.title;
-
-console.log(titulo);
+const footer = D.querySelector("#footer");
 ```
 
-Si en el HTML tenemos:
-
-```html
-<title>JavaScript</title>
-```
-
-entonces `document.title` devuelve el texto `"JavaScript"`.
-
-También podemos modificarlo:
-
-```js
-document.title = "Clase 07 - DOM";
-```
-
-## Seleccionar elementos por etiqueta
-
-El método `getElementsByTagName` busca elementos por nombre de etiqueta.
-
-```js
-let tituloTitle = document.getElementsByTagName("title")[0];
-let tituloH1 = document.getElementsByTagName("h1")[0];
-```
-
-Este método devuelve una colección, aunque encuentre un solo elemento. Por eso usamos `[0]` para acceder al
-primer resultado.
-
-Ejemplo:
-
-```js
-const parrafos = document.getElementsByTagName("p");
-
-console.log(parrafos[0]);
-```
-
-Si hay muchos párrafos, `parrafos[0]` es el primero, `parrafos[1]` es el segundo y así sucesivamente.
-
-## Seleccionar elementos por id
-
-El método `getElementById` busca un elemento por su atributo `id`.
-
-```js
-let titulo = document.getElementById("titulo");
-
-console.log(titulo);
-```
-
-Si en el HTML existe esto:
-
-```html
-<h1 id="titulo">Comision #92395</h1>
-```
-
-JavaScript puede encontrarlo usando `"titulo"`.
-
-Importante: el `id` debería ser único. No deberíamos tener dos elementos con el mismo `id` en el mismo HTML.
-
-## Seleccionar elementos por clase
-
-El método `getElementsByClassName` busca elementos por clase.
-
-```js
-const contenedores = document.getElementsByClassName("contenedor");
-
-console.log(contenedores);
-console.log(contenedores[0]);
-```
-
-Como varias etiquetas pueden tener la misma clase, este método devuelve una colección.
-
-Si el HTML tiene cuatro contenedores:
-
-```html
-<div class="contenedor"></div>
-<div class="contenedor"></div>
-<div class="contenedor"></div>
-<div class="contenedor"></div>
-```
-
-entonces:
-
-- `contenedores[0]` es el primer contenedor.
-- `contenedores[1]` es el segundo contenedor.
-- `contenedores[2]` es el tercer contenedor.
-- `contenedores[3]` es el cuarto contenedor.
-
-## Seleccionar elementos con `querySelector`
-
-`querySelector` permite buscar elementos usando selectores parecidos a CSS.
-
-```js
-const main = document.querySelector("#main");
-const primerContenedor = document.querySelector(".contenedor");
-const primerBoton = document.querySelector("button");
-```
-
-Reglas básicas:
-
-- Para buscar por id, usamos `#`.
-- Para buscar por clase, usamos `.`.
-- Para buscar por etiqueta, escribimos el nombre de la etiqueta.
-
-`querySelector` devuelve solamente el primer elemento que coincida.
-
-## Seleccionar varios elementos con `querySelectorAll`
-
-`querySelectorAll` también usa selectores de CSS, pero devuelve todos los elementos que coinciden.
-
-```js
-const botones = document.querySelectorAll(".button_grey");
-
-console.log(botones[0]);
-console.log(botones[1]);
-```
-
-En la clase se usó para seleccionar botones:
-
-```js
-let botonClick = document.querySelectorAll(".button_grey")[0];
-let botonAgregarObjeto = document.querySelectorAll(".button_grey")[1];
-```
-
-El primer botón está en la posición `0` y el segundo en la posición `1`.
-
-## Diferencia entre métodos de selección
-
-| Método | Busca por | Devuelve |
-| ------ | --------- | -------- |
-| `getElementById` | `id` | Un elemento o `null` |
-| `getElementsByClassName` | Clase | Una colección |
-| `getElementsByTagName` | Etiqueta | Una colección |
-| `querySelector` | Selector CSS | El primer elemento |
-| `querySelectorAll` | Selector CSS | Una lista de elementos |
-
-Para empezar:
-
-- Si tenés un `id`, podés usar `getElementById` o `querySelector("#id")`.
-- Si querés el primer elemento que coincida, podés usar `querySelector`.
-- Si querés muchos elementos, podés usar `querySelectorAll`.
-
-## Leer contenido con `innerText`
-
-`innerText` permite leer o cambiar el texto visible de un elemento.
-
-```js
-let tituloH1 = document.getElementsByTagName("h1")[0];
-
-console.log(tituloH1.innerText);
-```
-
-También podemos modificarlo.
-
-```js
-tituloH1.innerText = "Clase 07 - DOM";
-```
-
-Si usamos `innerText`, el navegador interpreta todo como texto. No interpreta etiquetas HTML.
-
-```js
-tituloH1.innerText = "<strong>Hola</strong>";
-```
-
-En pantalla se vería literalmente el texto `<strong>Hola</strong>`.
-
-## Leer contenido con `innerHTML`
-
-`innerHTML` permite leer o cambiar el contenido HTML interno de un elemento.
-
-```js
-console.log(contenedores[0].innerHTML);
-```
-
-También permite insertar etiquetas.
-
-```js
-contenedores[0].innerHTML = "<h2>Contenedor <strong>Modificado</strong></h2>";
-```
-
-En este caso, el navegador sí interpreta `<h2>` y `<strong>` como etiquetas HTML.
-
-## Diferencia entre `innerText` e `innerHTML`
-
-| Propiedad | Interpreta etiquetas | Uso recomendado |
-| --------- | -------------------- | --------------- |
-| `innerText` | No | Cambiar texto simple |
-| `innerHTML` | Sí | Insertar estructura HTML |
-
-Para principiantes, conviene usar `innerText` cuando solo queremos mostrar texto.
-
-`innerHTML` es útil, pero hay que usarlo con cuidado. Si insertamos contenido escrito por usuarios, puede
-generar problemas de seguridad. En ejercicios simples de clase no suele ser un problema, pero es importante
-saberlo desde el principio.
-
-## Crear elementos con `createElement`
-
-`document.createElement` crea una etiqueta nueva desde JavaScript.
-
-```js
-let parrafoP = document.createElement("p");
-```
-
-Este código crea un párrafo, pero todavía no lo muestra en la página. Primero existe en memoria, dentro de
-JavaScript.
-
-Luego podemos asignarle contenido:
-
-```js
-parrafoP.innerText = "Hola desde Coder | 2026";
-```
-
-## Agregar elementos con `appendChild`
-
-Para mostrar un elemento creado con JavaScript, tenemos que agregarlo dentro de otro elemento que ya exista en
-el DOM.
+en lugar de:
 
 ```js
 const footer = document.querySelector("#footer");
-
-let parrafoP = document.createElement("p");
-parrafoP.innerText = "Hola desde Coder | 2026";
-
-footer.appendChild(parrafoP);
 ```
 
-`appendChild` agrega el elemento al final del contenedor.
+No cambia el funcionamiento. Solo es una forma más corta de usar `document`.
 
-En este caso:
+## Leer y modificar el título
 
-- `footer` es el contenedor padre.
-- `parrafoP` es el elemento hijo.
-- El párrafo queda dentro del footer.
-
-## Crear listas desde JavaScript
-
-Una práctica muy común es crear listas usando datos de JavaScript.
+En `index.js` se toma el texto del `<h1>` y se usa para completar el `<title>` de la página.
 
 ```js
-const personasArray = ["Franco", "Sol", "Maria", "Gustavo", "Diego"];
+let titulo = D.getElementsByTagName("title")[0];
+let h1Title = D.getElementById("titulo").innerText;
 
-function cargarPersonasAlDOM() {
-    let titulo = document.getElementById("tituloPersonas");
-    titulo.innerText = "Personas Cargadas";
-
-    let personasElement = document.getElementById("personas");
-
-    for (const persona of personasArray) {
-        let li = document.createElement("li");
-        li.innerText = persona;
-        personasElement.appendChild(li);
-    }
-}
-
-cargarPersonasAlDOM();
+titulo.innerText = h1Title;
 ```
 
 Paso a paso:
 
-1. Se crea un array de personas.
-2. Se selecciona el título donde se va a mostrar `"Personas Cargadas"`.
-3. Se selecciona la lista `<ul id="personas">`.
-4. Se recorre el array con `for...of`.
-5. Por cada persona, se crea un `<li>`.
-6. Se escribe el nombre de la persona dentro del `<li>`.
-7. Se agrega el `<li>` dentro del `<ul>`.
+1. Se busca la etiqueta `<title>`.
+2. Se busca el elemento con id `titulo`.
+3. Se lee el texto visible del `<h1>` con `innerText`.
+4. Se asigna ese texto al `<title>`.
 
-## Recorrer arrays con `for...of`
+Esto permite que cada página tenga un título de navegador relacionado con su encabezado principal.
 
-`for...of` permite recorrer los valores de un array.
+## Crear contenido desde JavaScript
+
+En la clase se siguió practicando la creación de elementos.
 
 ```js
-const nombres = ["Ana", "Luis", "Marta"];
+const footer = D.querySelector("#footer");
+let parrafoFooter = "Hola desde Coder | 2026 | CoderHouse - Todos los derechos reservados";
+let parrafo = D.createElement("p");
 
-for (const nombre of nombres) {
-    console.log(nombre);
+parrafo.innerText = parrafoFooter;
+footer.appendChild(parrafo);
+```
+
+Este código crea un párrafo y lo agrega dentro del footer.
+
+La secuencia importante es:
+
+1. Seleccionar el contenedor padre.
+2. Crear el elemento nuevo.
+3. Cargarle contenido.
+4. Insertarlo en el DOM con `appendChild`.
+
+## Crear una navegación dinámica
+
+También se creó una barra de navegación desde JavaScript.
+
+```js
+const cabecera = D.getElementById("header");
+const navegacion = D.createElement("div");
+const nav = D.createElement("nav");
+const ul = D.createElement("ul");
+
+cabecera.appendChild(navegacion);
+navegacion.appendChild(nav);
+nav.appendChild(ul);
+navegacion.className = "navbar";
+```
+
+Primero se arman las etiquetas:
+
+- Un `div`.
+- Un `nav`.
+- Un `ul`.
+
+Después se van agregando una dentro de otra.
+
+La estructura final queda así:
+
+```html
+<header id="header">
+    <div class="navbar">
+        <nav>
+            <ul></ul>
+        </nav>
+    </div>
+</header>
+```
+
+## Cargar links desde un array
+
+La navegación se completa recorriendo un array.
+
+```js
+const links = ["Index", "Movies", "Products", "Contact"];
+
+for (const link of links) {
+    const li = D.createElement("li");
+    li.innerHTML = `<a href=${link.toLowerCase()}.html>${link}</a>`;
+    ul.appendChild(li);
 }
 ```
 
-En cada vuelta, la variable `nombre` toma un valor distinto del array.
+Por cada texto del array:
 
-En DOM, esto sirve para crear un elemento por cada dato.
+1. Se crea un `li`.
+2. Se arma un enlace con `innerHTML`.
+3. Se convierte el nombre a minúsculas con `toLowerCase`.
+4. Se agrega el `li` dentro del `ul`.
 
-## Cargar objetos en el DOM
-
-Muchas veces los datos no son simples strings, sino objetos.
+Si `link` vale `"Movies"`, entonces:
 
 ```js
-const productos = [
-    { id: 1, nombre: "Azucar", precio: 1580, stock: 1500 },
-    { id: 2, nombre: "Yerba", precio: 1980, stock: 360 },
-    { id: 3, nombre: "Chocolate", precio: 15080, stock: 160 },
-];
+link.toLowerCase();
 ```
 
-Cada producto tiene varias propiedades. Para mostrarlo en pantalla, armamos un texto usando esas propiedades.
+devuelve:
 
-```js
-let item = document.createElement("li");
-
-item.textContent = `ID: ${producto.id}, Nombre: ${producto.nombre}, Precio: $${producto.precio}.-`;
+```txt
+movies
 ```
 
-El uso de template strings con comillas invertidas permite mezclar texto con variables de forma clara.
+Y el enlace queda apuntando a:
 
-## Ejemplo completo con productos
+```html
+movies.html
+```
+
+## Modo oscuro con clases
+
+El botón de modo oscuro está en los HTML.
+
+```html
+<button id="toggle-dark-mode" class="btn btn-secondary">Modo Oscuro</button>
+```
+
+Desde JavaScript se selecciona así:
 
 ```js
-const cargarObjetosDelArrayAlDOM = () => {
-    const arrayDeObjetos = [
-        { id: 1, nombre: "Azucar", precio: 1580, stock: 1500 },
-        { id: 2, nombre: "Yerba", precio: 1980, stock: 360 },
-        { id: 3, nombre: "Chocolate", precio: 15080, stock: 160 },
-        { id: 4, nombre: "Coca Cola", precio: 3200, stock: 290 },
-        { id: 5, nombre: "Pepsi", precio: 3105, stock: 180 },
-    ];
+const toggleDarkMode = D.getElementById("toggle-dark-mode");
+```
 
-    let main = document.querySelector("#main");
-    let sectionOfMain = document.createElement("section");
+Luego se define una función:
 
-    let lista = document.createElement("ul");
-    lista.id = "productos-id";
-
-    arrayDeObjetos.forEach((objeto) => {
-        let item = document.createElement("li");
-
-        item.textContent =
-            `ID: ${objeto.id}, Nombre: ${objeto.nombre}, ` +
-            `Precio: $${objeto.precio}.-, Stock: ${objeto.stock} Unid.`;
-
-        lista.appendChild(item);
-    });
-
-    sectionOfMain.appendChild(lista);
-    main.appendChild(sectionOfMain);
+```js
+const darkMode = (cuerpo) => {
+    cuerpo.classList.toggle("dark");
+    localStorage.setItem("theme", cuerpo.classList.contains("dark") ? "dark" : "");
 };
-
-cargarObjetosDelArrayAlDOM();
 ```
 
-Este ejemplo combina varios temas:
+Esta función hace dos cosas:
 
-- Función flecha.
-- Array de objetos.
-- Selección del `main`.
-- Creación de una sección.
-- Creación de una lista.
-- Recorrido con `forEach`.
-- Creación de elementos `<li>`.
-- Uso de `textContent`.
-- Inserción de elementos con `appendChild`.
+1. Agrega o quita la clase `dark` del `body`.
+2. Guarda en `localStorage` el tema actual.
 
-## `innerText` y `textContent`
+## `classList.toggle`
 
-En la clase aparecen `innerText` y `textContent`.
-
-Los dos sirven para trabajar con texto.
+`classList` permite trabajar con clases CSS desde JavaScript.
 
 ```js
-elemento.innerText = "Hola";
-elemento.textContent = "Hola";
+cuerpo.classList.toggle("dark");
 ```
 
-Para ejercicios iniciales, ambos pueden parecer iguales. La diferencia principal es que `innerText` está más
-relacionado con el texto visible en pantalla, mientras que `textContent` trabaja con el contenido de texto del
-nodo.
+Si el `body` no tiene la clase `dark`, la agrega.
 
-En la práctica:
+Si el `body` ya tiene la clase `dark`, la quita.
 
-- `innerText` se usa mucho para texto visible.
-- `textContent` suele ser una buena opción para asignar texto simple de forma directa.
+En CSS existe esta regla:
 
-Lo importante es no usar `innerHTML` si no necesitamos insertar etiquetas.
-
-## Qué son los eventos
-
-Un evento es algo que ocurre en la página.
-
-Ejemplos de eventos:
-
-- El usuario hace click.
-- El usuario pasa el mouse por encima de un elemento.
-- El usuario mueve el mouse.
-- El usuario escribe en un input.
-- La página termina de cargar.
-
-JavaScript puede escuchar esos eventos y ejecutar código cuando ocurren.
-
-## Escuchar eventos con `addEventListener`
-
-`addEventListener` permite decirle a un elemento: cuando pase este evento, ejecutá esta función.
-
-```js
-botonClick.addEventListener("click", () => {
-    console.log("Hizo click");
-});
+```css
+body.dark {
+    background-color: rgb(28, 28, 28);
+    color: rgb(234, 234, 234);
+}
 ```
 
-La estructura general es:
+Entonces, cuando el `body` tiene la clase `dark`, cambia el fondo y el color del texto.
+
+## `localStorage`
+
+`localStorage` permite guardar datos simples en el navegador.
 
 ```js
-elemento.addEventListener("evento", () => {
-    // Codigo que se ejecuta cuando ocurre el evento
-});
+localStorage.setItem("theme", "dark");
 ```
 
-El primer argumento es el nombre del evento.
+Ese dato queda guardado aunque se recargue la página.
 
-El segundo argumento es la función que se ejecuta cuando el evento ocurre.
-
-## Evento `click`
-
-El evento `click` ocurre cuando el usuario hace click sobre un elemento.
+Para leerlo:
 
 ```js
-let botonClick = document.querySelectorAll(".button_grey")[0];
-const cuerpo = document.body;
+localStorage.getItem("theme");
+```
 
-botonClick.addEventListener("click", () => {
-    cuerpo.style.backgroundColor = "blue";
-    cuerpo.style.color = "white";
+En el proyecto se usa para recordar si el usuario eligió modo oscuro.
+
+```js
+localStorage.setItem("theme", cuerpo.classList.contains("dark") ? "dark" : "");
+```
+
+La parte:
+
+```js
+cuerpo.classList.contains("dark")
+```
+
+devuelve `true` si el `body` tiene la clase `dark`.
+
+## Operador ternario
+
+En la clase aparece un operador ternario.
+
+```js
+condicion ? valorSiEsVerdadero : valorSiEsFalso;
+```
+
+Ejemplo:
+
+```js
+const tema = cuerpo.classList.contains("dark") ? "dark" : "";
+```
+
+Si el `body` tiene la clase `dark`, `tema` vale `"dark"`.
+
+Si no la tiene, `tema` vale `""`.
+
+## Eventos y modo oscuro
+
+El botón escucha el evento `click`.
+
+```js
+toggleDarkMode.addEventListener("click", () => {
+    darkMode(cuerpo);
+
+    if (localStorage.getItem("theme") === "dark") {
+        cuerpo.classList.add("dark");
+        toggleDarkMode.innerText = "Modo Claro";
+    } else {
+        toggleDarkMode.innerText = "Modo Oscuro";
+    }
 });
 ```
 
 Cuando el usuario hace click:
 
-1. Se ejecuta la función.
-2. Cambia el color de fondo del `body`.
-3. Cambia el color del texto del `body`.
+1. Se ejecuta `darkMode(cuerpo)`.
+2. Se consulta el valor guardado en `localStorage`.
+3. Si el tema es `"dark"`, se muestra el texto `"Modo Claro"`.
+4. Si no, se muestra el texto `"Modo Oscuro"`.
 
-## Cambiar estilos desde JavaScript
+## Qué es la asincronía
 
-Los elementos del DOM tienen una propiedad `style`.
+La asincronía permite ejecutar tareas que no terminan inmediatamente sin bloquear todo el programa.
+
+Ejemplos cotidianos:
+
+- Pedir datos a un servidor.
+- Esperar una respuesta de una API.
+- Descargar un archivo.
+- Esperar unos segundos para mostrar un mensaje.
+- Ejecutar un reloj cada segundo.
+
+JavaScript puede iniciar una tarea y continuar trabajando mientras esa tarea termina.
+
+## Código sincrónico
+
+El código sincrónico se ejecuta en orden.
 
 ```js
-cuerpo.style.backgroundColor = "blue";
-cuerpo.style.color = "white";
+console.log("1ra tarea");
+console.log("2da tarea");
+console.log("3ra tarea");
 ```
 
-En CSS escribiríamos:
+La salida es:
 
-```css
-body {
-    background-color: blue;
-    color: white;
+```txt
+1ra tarea
+2da tarea
+3ra tarea
+```
+
+Cada línea espera a que termine la anterior.
+
+## `setTimeout`
+
+`setTimeout` permite ejecutar una función después de cierta cantidad de milisegundos.
+
+```js
+setTimeout(() => {
+    console.log("Finalizando programa...");
+}, 600);
+```
+
+El segundo argumento indica el tiempo de espera.
+
+```txt
+1000 milisegundos = 1 segundo
+```
+
+Entonces:
+
+- `300` son 0.3 segundos.
+- `500` son 0.5 segundos.
+- `1000` es 1 segundo.
+- `10000` son 10 segundos.
+
+## Ejemplo con funciones y `setTimeout`
+
+En `products.js` hay un ejemplo comentado de flujo de ejecución.
+
+```js
+function funcionA() {
+    console.log("Entrando a Funcion A");
+    funcionB();
+    console.log("Saliendo de Funcion A");
+}
+
+function funcionB() {
+    console.log("Entrando a Funcion B");
+    setTimeout(() => {
+        console.log("Saliendo de Funcion B");
+    }, 300);
+}
+
+function funcionC() {
+    console.log("Entrando a Funcion C");
+    console.log("Saliendo de Funcion C");
 }
 ```
 
-En JavaScript, las propiedades con guion se escriben en camelCase:
+Aunque `funcionB` se llama antes, el mensaje `"Saliendo de Funcion B"` aparece después, porque está dentro de
+un `setTimeout`.
 
-| CSS | JavaScript |
-| --- | ---------- |
-| `background-color` | `backgroundColor` |
-| `font-size` | `fontSize` |
-| `margin-top` | `marginTop` |
-| `border-radius` | `borderRadius` |
+Esto muestra una idea central: una tarea asincrónica puede terminar más tarde que otras tareas que fueron
+escritas después.
 
-Ejemplo:
+## `setInterval`
+
+`setInterval` ejecuta una función muchas veces, cada cierto intervalo de tiempo.
 
 ```js
-tituloH1.style.fontSize = "40px";
-tituloH1.style.color = "red";
+const cronometro = setInterval(() => {
+    console.log("Pasó un segundo");
+}, 1000);
 ```
 
-Los valores se escriben como strings.
+Este código muestra un mensaje cada segundo.
 
-## Evento `mouseover`
+Sirve para:
 
-El evento `mouseover` ocurre cuando el mouse entra en un elemento.
+- Relojes.
+- Cronómetros.
+- Banners automáticos.
+- Chequeos repetidos.
+- Animaciones simples.
+
+## Crear un cronómetro
+
+En clase se trabajó con variables para segundos, minutos y horas.
 
 ```js
-contenedores[0].addEventListener("mouseover", () => {
-    let h4Cont = contenedores[0].querySelector("h4");
-    h4Cont.style.color = "green";
-});
+let segundos = 0;
+let minutos = 0;
+let horas = 0;
+```
+
+Luego se incrementan los segundos dentro de un intervalo.
+
+```js
+const cronometro = setInterval(() => {
+    segundos++;
+
+    if (segundos === 60) {
+        segundos = 0;
+        minutos++;
+    }
+
+    if (minutos === 60) {
+        minutos = 0;
+        horas++;
+    }
+
+    console.log(`${horas}:${minutos}:${segundos}`);
+}, 1000);
+```
+
+Cada segundo:
+
+1. Aumenta `segundos`.
+2. Si llega a `60`, vuelve a `0` y aumenta `minutos`.
+3. Si `minutos` llega a `60`, vuelve a `0` y aumenta `horas`.
+
+## Formatear números con cero adelante
+
+Para mostrar un cronómetro de forma clara, se agregan ceros delante.
+
+```js
+let segundosStr = segundos.toString();
+
+if (segundos < 10) {
+    segundosStr = "0" + segundos;
+}
+```
+
+Si `segundos` vale `5`, se muestra `"05"`.
+
+Si `segundos` vale `15`, se muestra `"15"`.
+
+Este mismo criterio se usa para horas y minutos.
+
+## `clearInterval`
+
+`clearInterval` detiene un intervalo.
+
+```js
+clearInterval(cronometro);
+```
+
+En la clase se combinó con `setTimeout`.
+
+```js
+setTimeout(() => {
+    clearInterval(cronometro);
+    console.log("Cronometro detenido...");
+}, 10000);
+```
+
+Esto significa:
+
+1. El cronómetro empieza a ejecutarse cada segundo.
+2. Después de 10 segundos, se detiene.
+3. Se muestra un mensaje en consola.
+
+## Qué es una promesa
+
+Una promesa representa una operación que puede terminar en el futuro.
+
+Una promesa puede estar en tres estados:
+
+- Pendiente: todavía no terminó.
+- Resuelta: terminó correctamente.
+- Rechazada: terminó con error.
+
+Cuando usamos `fetch`, recibimos una promesa.
+
+```js
+const data = fetch("/productos.json");
+console.log(data);
+```
+
+En ese momento no tenemos todavía los productos. Tenemos una promesa que representa el pedido.
+
+## `fetch`
+
+`fetch` permite hacer peticiones HTTP desde JavaScript.
+
+Puede pedir datos a:
+
+- Un archivo local del proyecto.
+- Una API externa.
+- Un endpoint de backend.
+
+En la clase se usó con un archivo local:
+
+```js
+fetch("/productos.json");
+```
+
+Y con una API externa:
+
+```js
+fetch("https://ghibliapi.vercel.app/films/");
+```
+
+## Resolver promesas con `.then`
+
+Una forma de trabajar con promesas es usar `.then`.
+
+```js
+fetch("/productos.json")
+    .then((respuesta) => respuesta.json())
+    .then((datos) => {
+        console.log(datos);
+    });
 ```
 
 Paso a paso:
 
-1. Se toma el primer contenedor.
-2. Se escucha el evento `mouseover`.
-3. Cuando el mouse pasa por encima, se busca el `h4` dentro de ese contenedor.
-4. Se cambia el color del `h4`.
+1. `fetch` hace la petición.
+2. El primer `.then` recibe la respuesta HTTP.
+3. `respuesta.json()` convierte el cuerpo de la respuesta a datos de JavaScript.
+4. El segundo `.then` recibe los datos ya convertidos.
 
-La línea:
+## Respuesta HTTP y datos reales
+
+Es importante distinguir estas dos cosas:
 
 ```js
-let h4Cont = contenedores[0].querySelector("h4");
+.then((respuesta) => respuesta.json())
 ```
 
-busca un `h4`, pero solamente dentro del primer contenedor. No busca en toda la página.
+`respuesta` todavía no es el array de productos. Es un objeto de respuesta HTTP.
 
-## Evitar repetir código
-
-En la clase se escribió un evento para cada contenedor.
+Para obtener los productos, hay que convertir esa respuesta a JSON.
 
 ```js
-contenedores[0].addEventListener("mouseover", () => {
-    let h4Cont = contenedores[0].querySelector("h4");
-    h4Cont.style.color = "green";
-});
-
-contenedores[1].addEventListener("mouseover", () => {
-    let h4Cont = contenedores[1].querySelector("h4");
-    h4Cont.style.color = "blue";
-});
+respuesta.json()
 ```
 
-Esto está bien para practicar. Más adelante podemos reducir repetición usando funciones.
+Después sí podemos recorrer los datos.
 
 ```js
-const cambiarColorTitulo = (contenedor, color) => {
-    const h4 = contenedor.querySelector("h4");
-    h4.style.color = color;
-};
-
-contenedores[0].addEventListener("mouseover", () => {
-    cambiarColorTitulo(contenedores[0], "green");
-});
-
-contenedores[1].addEventListener("mouseover", () => {
-    cambiarColorTitulo(contenedores[1], "blue");
+.then((datos) => {
+    datos.forEach((item, index) => {
+        console.log(`Producto ${index + 1}:`, item);
+    });
 });
 ```
 
-La función recibe:
+## `try`, `catch` y `finally`
 
-- El contenedor donde tiene que buscar.
-- El color que tiene que aplicar.
-
-Así evitamos escribir la misma lógica muchas veces.
-
-## Agregar elementos con un botón
-
-También podemos usar eventos para agregar datos de a uno.
+En clase se usó esta estructura:
 
 ```js
-let botonAgregarObjeto = document.querySelectorAll(".button_grey")[1];
-let indiceObjeto = 0;
-
-botonAgregarObjeto.addEventListener("click", () => {
-    let listaProductos = document.querySelector("#productos-id");
-
-    if (indiceObjeto < arrayDeObjetos.length) {
-        let item = document.createElement("li");
-        const objeto = arrayDeObjetos[indiceObjeto];
-
-        item.textContent =
-            `ID: ${objeto.id}, Nombre: ${objeto.nombre}, ` +
-            `Precio: $${objeto.precio}.-, Stock: ${objeto.stock} Unid.`;
-
-        listaProductos.appendChild(item);
-        indiceObjeto++;
-    } else {
-        alert("Todos los productos ya fueron agregados.!");
-    }
-});
-```
-
-Este código usa una variable `indiceObjeto` para saber cuál es el próximo producto que debe agregar.
-
-Al principio:
-
-```js
-let indiceObjeto = 0;
-```
-
-Entonces se agrega el producto en la posición `0`.
-
-Después:
-
-```js
-indiceObjeto++;
-```
-
-El índice aumenta en `1`. En el siguiente click, se agrega el producto en la posición `1`.
-
-## La condición antes de agregar
-
-Esta condición evita intentar agregar un producto que no existe.
-
-```js
-if (indiceObjeto < arrayDeObjetos.length) {
-    // Agregar producto
-} else {
-    alert("Todos los productos ya fueron agregados.!");
+try {
+    // Codigo que puede fallar
+} catch (error) {
+    console.error("Ups, Algo salio mal...", error);
+} finally {
+    console.log("Peticion finalizada.!");
 }
 ```
 
-Si el array tiene seis productos, sus índices van de `0` a `5`.
+`try` contiene el código principal.
 
-Cuando `indiceObjeto` llega a `6`, ya no hay un producto en esa posición. Por eso usamos:
+`catch` se ejecuta si ocurre un error capturable.
+
+`finally` se ejecuta al final, haya error o no.
+
+Con promesas encadenadas, es común agregar también `.catch`.
 
 ```js
-indiceObjeto < arrayDeObjetos.length
+fetch("/productos.json")
+    .then((respuesta) => respuesta.json())
+    .then((datos) => console.log(datos))
+    .catch((error) => console.error(error));
 ```
 
-Mientras la condición sea verdadera, se puede agregar un producto.
+## Renderizar productos desde un JSON
 
-Cuando la condición sea falsa, mostramos un mensaje.
-
-## Qué es `alert`
-
-`alert` muestra una ventana simple del navegador.
+En `products.js` se selecciona el contenedor:
 
 ```js
-alert("Todos los productos ya fueron agregados.!");
+const cards = document.getElementById("cards");
 ```
 
-Sirve para prácticas iniciales, pero en aplicaciones reales suele reemplazarse por mensajes dentro del HTML,
-porque los `alert` interrumpen la navegación del usuario.
+En `products.html` existe:
 
-## Diferencia entre cargar todo y cargar de a uno
+```html
+<div class="tarjetas" id="cards"></div>
+```
 
-En la clase aparecen dos formas de cargar productos.
+Ese `div` funciona como contenedor para las tarjetas.
 
-Primera forma: cargar todo el array junto.
+## Crear tarjetas con datos locales
+
+La función `peticion3` pide el archivo `productos.json`.
 
 ```js
-arrayDeObjetos.forEach((objeto) => {
-    let item = document.createElement("li");
-    item.textContent = objeto.nombre;
-    lista.appendChild(item);
+const peticion3 = () => {
+    try {
+        fetch("/productos.json")
+            .then((respuesta) => respuesta.json())
+            .then((datos) => {
+                const data = datos;
+
+                data.forEach((item) => {
+                    const card = document.createElement("div");
+                    card.innerHTML = `
+                        <div class="card" style="width: 18rem; height: 32rem;">
+                            <img class="card-img-top" src="${item.imagen}" alt="${item.nombre}"/>
+                            <div class="card-body">
+                                <h5 class="card-title">${item.nombre}</h5>
+                                <p class="card-text">Descripcion: ${item.descripcion}</p>
+                                <p class="card-text">Precio: $${item.precio}.-</p>
+                                <p class="card-text">Stock: ${item.stock} Unid.</p>
+                                <a href="#" class="btn btn-primary">Comprar</a>
+                            </div>
+                        </div>
+                    `;
+
+                    cards.appendChild(card);
+                });
+            });
+    } catch (error) {
+        console.error("Ups, Algo salio mal...", error);
+    } finally {
+        setTimeout(() => {
+            console.log("Peticion finalizada.!");
+        }, 300);
+    }
+};
+```
+
+Este ejemplo integra varios temas:
+
+- Selección del DOM.
+- Petición con `fetch`.
+- Conversión de respuesta a JSON.
+- Recorrido con `forEach`.
+- Creación de elementos.
+- Uso de template strings.
+- Inserción con `innerHTML`.
+- Agregado al DOM con `appendChild`.
+
+## Template strings para HTML dinámico
+
+Las template strings usan comillas invertidas.
+
+```js
+`Precio: $${item.precio}.-`
+```
+
+Permiten mezclar texto con variables usando `${}`.
+
+En renderizados dinámicos son muy útiles porque permiten escribir bloques HTML de varias líneas.
+
+```js
+card.innerHTML = `
+    <h5>${item.nombre}</h5>
+    <p>Precio: $${item.precio}</p>
+`;
+```
+
+## Cuidado con `innerHTML`
+
+`innerHTML` interpreta etiquetas HTML.
+
+Es cómodo para crear tarjetas, pero hay que usarlo con criterio.
+
+En este proyecto los datos vienen de `productos.json` o de una API conocida. Para prácticas de clase está
+bien.
+
+En aplicaciones reales, si el usuario puede escribir contenido que luego se inserta con `innerHTML`, puede
+generar problemas de seguridad.
+
+Cuando solo se necesita texto, conviene usar:
+
+```js
+elemento.innerText = "Texto";
+```
+
+o:
+
+```js
+elemento.textContent = "Texto";
+```
+
+## `async` y `await`
+
+Otra forma de trabajar con promesas es usar `async` y `await`.
+
+En `movies.js` aparece este ejemplo:
+
+```js
+async function fetchAllMovies() {
+    try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        arrayAllMovies = data;
+        renderMovies(arrayAllMovies);
+    } catch (error) {
+        console.error("Ups, Algo salio mal...", error);
+    }
+}
+```
+
+`async` indica que la función trabaja con asincronía.
+
+`await` pausa la ejecución de esa función hasta que la promesa se resuelva.
+
+## Comparación entre `.then` y `async/await`
+
+Con `.then`:
+
+```js
+fetch("/productos.json")
+    .then((respuesta) => respuesta.json())
+    .then((datos) => {
+        console.log(datos);
+    });
+```
+
+Con `async/await`:
+
+```js
+async function pedirProductos() {
+    const respuesta = await fetch("/productos.json");
+    const datos = await respuesta.json();
+
+    console.log(datos);
+}
+```
+
+Ambas formas son válidas.
+
+Para código más largo, `async/await` suele ser más legible porque se parece más al código sincrónico.
+
+## API externa de películas
+
+En `movies.js` se define una URL.
+
+```js
+const API_URL = "https://ghibliapi.vercel.app/films/";
+```
+
+Luego se crea un array para guardar todas las películas.
+
+```js
+let arrayAllMovies = [];
+```
+
+Cuando se reciben los datos:
+
+```js
+arrayAllMovies = data;
+renderMovies(arrayAllMovies);
+```
+
+Esto permite separar dos responsabilidades:
+
+- `fetchAllMovies` pide los datos.
+- `renderMovies` muestra los datos en pantalla.
+
+## Separar pedir datos de renderizar
+
+Esta separación es una buena práctica.
+
+```js
+async function fetchAllMovies() {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+
+    renderMovies(data);
+}
+```
+
+La función anterior se ocupa de obtener datos.
+
+```js
+function renderMovies(movies) {
+    resultEl.innerHTML = movies.map((movie) => `
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <img src="${movie.image}" class="card-img-top" alt="${movie.title}"/>
+                    <hr>
+                    <h5 class="card-title">${movie.title}</h5>
+                    <p class="card-text">${movie.director} | ${movie.release_date}</p>
+                </div>
+            </div>
+        </div>
+    `).join("");
+}
+```
+
+La función `renderMovies` se ocupa de transformar datos en HTML.
+
+## Renderizar con `map` y `join`
+
+En `movies.js` aparece esta estructura:
+
+```js
+resultEl.innerHTML = movies.map((movie) => `
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <img src="${movie.image}" class="card-img-top" alt="${movie.title}"/>
+                <h5 class="card-title">${movie.title}</h5>
+            </div>
+        </div>
+    </div>
+`).join("");
+```
+
+`map` recorre el array de películas y devuelve un nuevo array de strings HTML.
+
+`join("")` une todos esos strings en un solo texto.
+
+Ese texto completo se asigna a `innerHTML`.
+
+Sin `join("")`, el array se convertiría a string usando comas entre cada elemento.
+
+## Diferencia entre `forEach` y `map` para renderizar
+
+Con `forEach`, normalmente creamos elementos y los agregamos uno por uno.
+
+```js
+datos.forEach((item) => {
+    const card = document.createElement("div");
+    card.innerHTML = `<h5>${item.nombre}</h5>`;
+    cards.appendChild(card);
 });
 ```
 
-Segunda forma: cargar un elemento por cada click.
+Con `map`, normalmente transformamos cada dato en un string y después unimos todo.
 
 ```js
-botonAgregarObjeto.addEventListener("click", () => {
-    const objeto = arrayDeObjetos[indiceObjeto];
-    indiceObjeto++;
-});
+cards.innerHTML = datos.map((item) => `
+    <h5>${item.nombre}</h5>
+`).join("");
 ```
 
-La primera forma sirve cuando queremos mostrar toda la información al iniciar la página.
+Las dos estrategias son válidas.
 
-La segunda forma sirve cuando queremos que el usuario controle cuándo aparece un nuevo dato.
+Para practicar DOM paso a paso, `createElement` y `appendChild` ayudan a entender mejor la estructura.
 
-## Buenas prácticas iniciales
+Para renderizar muchas tarjetas de forma compacta, `map` y `join` son muy prácticos.
 
-Al trabajar con DOM, conviene seguir estas ideas:
+## Bootstrap en las tarjetas
 
-- Seleccionar elementos una sola vez cuando sea posible.
-- Usar nombres claros para las variables.
-- Crear funciones para tareas repetidas.
-- Usar `innerText` o `textContent` cuando solo se agrega texto.
-- Usar `innerHTML` solamente cuando necesitamos insertar etiquetas.
-- Verificar que un elemento exista antes de modificarlo.
-- Separar la creación de elementos de los eventos cuando el código empieza a crecer.
-- Probar seguido en la consola del navegador.
+Las páginas usan Bootstrap desde CDN.
+
+```html
+<link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+>
+```
+
+Por eso en las tarjetas aparecen clases como:
+
+- `card`
+- `card-body`
+- `card-title`
+- `card-text`
+- `btn`
+- `btn-primary`
+- `row`
+- `col-md-4`
+- `g-3`
+
+JavaScript crea la estructura y Bootstrap aporta estilos ya preparados.
+
+## Flujo completo de datos
+
+Cuando abrimos `products.html`, ocurre este flujo:
+
+1. El navegador carga el HTML.
+2. Se carga Bootstrap y `style.css`.
+3. Se ejecuta `index.js`.
+4. `index.js` crea navbar, footer y configura modo oscuro.
+5. Se ejecuta `products.js`.
+6. `products.js` pide `/productos.json` con `fetch`.
+7. La respuesta se convierte a JSON.
+8. Se recorre el array de productos.
+9. Se crea una tarjeta por producto.
+10. Las tarjetas se agregan al contenedor `#cards`.
+
+Cuando abrimos `movies.html`, ocurre algo parecido:
+
+1. Se carga el HTML.
+2. Se ejecuta `index.js`.
+3. Se ejecuta `movies.js`.
+4. `movies.js` pide películas a una API externa.
+5. Convierte la respuesta a JSON.
+6. Guarda los datos en `arrayAllMovies`.
+7. Llama a `renderMovies`.
+8. `renderMovies` muestra tarjetas dentro de `#results`.
 
 ## Errores comunes
 
-Un error común es olvidarse de acceder a una posición cuando usamos métodos que devuelven colecciones.
+Un error común es intentar usar los datos antes de que termine `fetch`.
 
 ```js
-const botones = document.querySelectorAll(".button_grey");
-
-botones.addEventListener("click", () => {
-    console.log("Click");
-});
+const respuesta = fetch("/productos.json");
+console.log(respuesta);
 ```
 
-Esto está mal porque `botones` es una lista, no un botón individual.
+Esto no muestra el array final. Muestra una promesa.
 
-Una forma correcta sería:
+Otro error común es olvidarse de convertir la respuesta a JSON.
 
 ```js
-const botones = document.querySelectorAll(".button_grey");
-
-botones[0].addEventListener("click", () => {
-    console.log("Click");
-});
+fetch("/productos.json")
+    .then((respuesta) => {
+        console.log(respuesta);
+    });
 ```
 
-Otro error común es seleccionar un elemento antes de que exista en el HTML. En este proyecto, el script se
-carga al final del `body`, por eso JavaScript puede encontrar los elementos.
+Para obtener los datos reales:
+
+```js
+fetch("/productos.json")
+    .then((respuesta) => respuesta.json())
+    .then((datos) => console.log(datos));
+```
+
+Otro error común es seleccionar un contenedor que no existe en esa página.
+
+```js
+const cards = document.getElementById("cards");
+```
+
+Esto funciona en `products.html`, porque existe:
 
 ```html
-<script src="assets/js/index.js"></script>
+<div class="tarjetas" id="cards"></div>
 ```
 
-Si el script estuviera en el `head`, habría que esperar a que el DOM cargue antes de seleccionar elementos.
+Pero no existe en `index.html`. Por eso cada script específico debe cargarse solo en la página donde se usa.
 
-## Ejemplo integrador comentado
+## Buenas prácticas iniciales
+
+Al trabajar con asincronía y renderizado dinámico conviene:
+
+- Separar funciones de pedido de datos y funciones de renderizado.
+- Usar nombres claros como `fetchAllMovies`, `renderMovies` o `pedirProductos`.
+- Manejar errores con `try/catch` o `.catch`.
+- Convertir siempre la respuesta con `respuesta.json()` cuando esperamos JSON.
+- Verificar que el contenedor exista antes de insertar contenido.
+- Usar `async/await` cuando el flujo tenga varios pasos asincrónicos.
+- Usar `forEach` para ejecutar acciones por cada elemento.
+- Usar `map` cuando queremos transformar un array en otro array.
+- Usar `join("")` cuando convertimos un array de HTML en un string final.
+- No mezclar toda la lógica en una sola función si el código empieza a crecer.
+
+## Ejemplo integrador con `async/await`
 
 ```js
-const productos = [
-    { id: 1, nombre: "Azucar", precio: 1580, stock: 1500 },
-    { id: 2, nombre: "Yerba", precio: 1980, stock: 360 },
-    { id: 3, nombre: "Chocolate", precio: 15080, stock: 160 },
-];
+const contenedorProductos = document.getElementById("cards");
 
-const main = document.querySelector("#main");
+async function pedirProductos() {
+    try {
+        const respuesta = await fetch("/productos.json");
+        const productos = await respuesta.json();
 
-const section = document.createElement("section");
-const titulo = document.createElement("h2");
-const lista = document.createElement("ul");
+        renderizarProductos(productos);
+    } catch (error) {
+        console.error("No se pudieron cargar los productos", error);
+    }
+}
 
-titulo.innerText = "Productos";
-lista.id = "productos-id";
+function renderizarProductos(productos) {
+    contenedorProductos.innerHTML = productos.map((producto) => `
+        <div class="card" style="width: 18rem;">
+            <img class="card-img-top" src="${producto.imagen}" alt="${producto.nombre}">
+            <div class="card-body">
+                <h5 class="card-title">${producto.nombre}</h5>
+                <p class="card-text">${producto.descripcion}</p>
+                <p class="card-text">Precio: $${producto.precio}.-</p>
+                <p class="card-text">Stock: ${producto.stock} Unid.</p>
+            </div>
+        </div>
+    `).join("");
+}
 
-productos.forEach((producto) => {
-    const item = document.createElement("li");
-
-    item.textContent =
-        `ID: ${producto.id}, Nombre: ${producto.nombre}, ` +
-        `Precio: $${producto.precio}.-, Stock: ${producto.stock} Unid.`;
-
-    lista.appendChild(item);
-});
-
-section.appendChild(titulo);
-section.appendChild(lista);
-main.appendChild(section);
+pedirProductos();
 ```
 
-Este ejemplo crea toda una sección desde JavaScript:
-
-1. Selecciona el `main`.
-2. Crea una sección.
-3. Crea un título.
-4. Crea una lista.
-5. Recorre productos.
-6. Crea un item por cada producto.
-7. Agrega cada item a la lista.
-8. Agrega la lista a la sección.
-9. Agrega la sección al `main`.
+Este ejemplo hace lo mismo que el render de productos, pero usando `async/await`.
 
 ## Resumen de la clase
 
-En esta clase se practicó cómo usar JavaScript para modificar una página HTML.
+Los conceptos principales de esta clase fueron:
 
-Los conceptos principales fueron:
+- JavaScript puede ejecutar tareas asincrónicas.
+- `setTimeout` ejecuta una función después de un tiempo.
+- `setInterval` ejecuta una función repetidamente.
+- `clearInterval` detiene un intervalo.
+- `fetch` permite pedir datos a archivos locales o APIs externas.
+- Una petición con `fetch` devuelve una promesa.
+- `.then` permite encadenar pasos cuando una promesa se resuelve.
+- `async/await` permite escribir código asincrónico de forma más clara.
+- `try/catch/finally` ayuda a ordenar el manejo de errores.
+- `respuesta.json()` convierte una respuesta HTTP en datos utilizables.
+- Los datos obtenidos pueden recorrerse para crear contenido dinámico.
+- `forEach` sirve para ejecutar una acción por cada elemento.
+- `map` y `join` sirven para transformar arrays en HTML.
+- `localStorage` permite guardar datos simples en el navegador.
+- `classList.toggle` permite agregar o quitar clases CSS.
 
-- El DOM representa el HTML como objetos.
-- `document` permite acceder a la página.
-- Podemos seleccionar elementos por etiqueta, clase, id o selector CSS.
-- `innerText`, `textContent` e `innerHTML` permiten leer y modificar contenido.
-- `createElement` crea elementos nuevos.
-- `appendChild` agrega elementos dentro de otros.
-- Los arrays se pueden recorrer para cargar datos en pantalla.
-- Los objetos se pueden transformar en texto visible para el usuario.
-- `addEventListener` permite reaccionar a eventos.
-- Los eventos `click` y `mouseover` permiten crear interacción.
-- La propiedad `style` permite cambiar estilos desde JavaScript.
-
-La idea más importante es que JavaScript no sirve solamente para hacer cálculos. También sirve para construir
-interfaces, responder a acciones del usuario y mostrar información dinámica en una página web.
+La idea más importante es que muchas aplicaciones web modernas no tienen todo el contenido escrito a mano en
+el HTML. El HTML define contenedores, JavaScript pide datos y luego construye la interfaz dinámicamente.
 
 ## Autor
 
