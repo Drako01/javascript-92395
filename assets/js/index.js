@@ -1,63 +1,87 @@
-const D = document;
-// let titulo = D.title;
-let titulo = D.getElementsByTagName('title')[0];
-let h1Title = D.getElementById('titulo').innerText;
-
-// console.log(h1Title)
-titulo.innerText = h1Title;
-const cuerpo = D.body;
-const footer = D.querySelector('#footer');
-let parrafoFooter = "Hola desde Coder | 2026 | CoderHouse - Todos los derechos reservados";
-let parrafo = D.createElement('p');
-parrafo.innerText = parrafoFooter;
-footer.appendChild(parrafo);
-
-const cabecera = D.getElementById('header');
-const navegacion = D.createElement('div');
-const nav = D.createElement('nav');
-const ul = D.createElement('ul');
-
-cabecera.appendChild(navegacion);
-navegacion.appendChild(nav);
-nav.appendChild(ul);
-navegacion.className = 'navbar';
-const links = ["Index", "Movies", "Products", "Contact"];
-const liImagen = D.createElement('li');
-const img = D.createElement('img');
-const origen = D.createElement('a');
-
-origen.href = '/';
-origen.appendChild(img);
-img.src = '/assets/img/logo.png';
-img.alt = "CoderHouse";
-
-liImagen.appendChild(origen);
-ul.appendChild(liImagen);
-
-for (const link of links) {
-    const li = D.createElement('li');
-    li.innerHTML = `<a href=${link.toLowerCase()}.html >
-        ${link}
-    </a>`
-    ul.appendChild(li)
-};
-
-cabecera.style.backgroundColor = '#c2c2c2';
-
-const toggleDarkMode = D.getElementById('toggle-dark-mode');
+// Manejo de Dark mode
+const toggleDarkMode = document.getElementById('toggle-dark-mode');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'dark') {
+    cuerpo.classList.add('dark');
+    toggleDarkMode.innerText = "Modo Claro";
+} else {
+    toggleDarkMode.innerText = "Modo Oscuro";
+}
 
 const darkMode = (cuerpo) => {
     cuerpo.classList.toggle('dark');
-    localStorage.setItem('theme', cuerpo.classList.contains('dark') ? 'dark' : '')
+    localStorage.setItem('theme', cuerpo.classList.contains('dark') ? 'dark' : '');
 }
 
 toggleDarkMode.addEventListener('click', () => {
-    // console.log('Me hizo Click')
     darkMode(cuerpo);
-    if (localStorage.getItem('theme') === 'dark') {
-        cuerpo.classList.add('dark');
+
+    if (cuerpo.classList.contains('dark')) {
         toggleDarkMode.innerText = "Modo Claro";
     } else {
         toggleDarkMode.innerText = "Modo Oscuro";
     }
+    Swal.fire({
+        title: "Cambio de modo",
+        text: "Se cambio el modo de pantalla",
+        icon: "info",
+        theme: 'auto',
+        draggable: true
+    });
 })
+
+
+const botonTest = document.getElementById('boton-test')
+
+botonTest.classList.add('btn', 'btn-success');
+
+
+botonTest.addEventListener('click', () => {
+    Swal.fire({
+        title: "Queres guardar los cambios?",
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: "Guardar",
+        denyButtonText: `No Guardar`,
+        cancelButtonText: "Cancelar"
+    }).then((result) => {
+        /* Read more about isConfirmed, isDenied below */
+        if (result.isConfirmed) Swal.fire("Guardado!", "El producto fue guardado con exito", "success");
+        else if (result.isDenied) Swal.fire("No guardado", "El producto no fue guardado", "info");
+    });
+})
+
+const toastButton = document.getElementById('toast');
+const logoCoder = document.getElementById('logo-coder');
+
+
+if (toastButton) {
+    toastButton.addEventListener('click', () => {
+        Toastify({
+            text: "Me hicieron click",
+            duration: 3000,
+
+            // gravity: 'top', // Por defecto siempre es top
+            gravity: 'bottom',
+
+            // position: "right", // Por defecto siempre es right
+            // position: "left",
+            position: "center",
+            destination: "https://apvarun.github.io/toastify-js/#",
+            // destination: "/products.html",
+            newWindow: true
+        }).showToast();
+    })
+}
+
+
+if (logoCoder) {
+    logoCoder.addEventListener('click', () => {
+        Toastify({
+            text: "Me hicieron click, soy Logo Coder",
+            duration: 3000,
+            destination: "https://coderhouse.com",
+            newWindow: true
+        }).showToast();
+    })
+}
